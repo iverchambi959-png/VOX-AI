@@ -1668,7 +1668,7 @@ juce::AudioProcessorEditor* VoxAIAudioProcessor::createEditor()
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new VoxAIAudioProcessor(); }
 '''
 
-[29/12/2026 16:30] Abraham Mendoza: FILES["Source/CustomLookAndFeel.h"] = r'''#pragma once
+FILES["Source/CustomLookAndFeel.h"] = r'''#pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "BinaryData.h"
 
@@ -1745,7 +1745,7 @@ public:
         g.setColour (accent.brighter (0.4f));
         g.fillPath (pointer, juce::AffineTransform::rotation (angle).translated (centre.x, centre.y));
     }
-[29/12/2026 16:30] Abraham Mendoza: void drawToggleButton (juce::Graphics& g, juce::ToggleButton& b, bool hover, bool) override
+void drawToggleButton (juce::Graphics& g, juce::ToggleButton& b, bool hover, bool) override
     {
         auto r = b.getLocalBounds().toFloat().reduced (1.0f);
         bool on = b.getToggleState();
@@ -2083,7 +2083,7 @@ private:
 
     juce::ComboBox cmbDlTime;
     juce::Slider sldDlFb, sldDlTape, sldDlFilter, sldDlDuck, sldDlSend;
-[29/12/2026 16:30] Abraham Mendoza: juce::ComboBox cmbRvPreset;
+ juce::ComboBox cmbRvPreset;
     juce::Slider sldRvDecay, sldRvDamp, sldRvPre, sldRvDuck, sldRvSend;
 
     float smoothIn = 0.0f, smoothOut = 0.0f, smoothFetGR = 0.0f, smoothOptoGR = 0.0f;
@@ -2524,7 +2524,7 @@ FILES["Source/PluginEditor.cpp"] = r'''#include "PluginEditor.h"
 
     addToggle (btnResoOn, "reso_active", "SOOTHE ON", cyan);
     addKnob (sldResoDepth, "reso_depth", cyan); addKnob (sldResoSharp, "reso_sharp", cyan);
-[29/12/2026 16:34] Abraham Mendoza: cmbDlTime.setBounds (572, by + 8, 56, 24);
+cmbDlTime.setBounds (572, by + 8, 56, 24);
 sldDlFb.setBounds (635, by, 38, 38); sldDlTape.setBounds (678, by, 38, 38); sldDlFilter.setBounds (721, by, 38, 38);
 sldDlDuck.setBounds (764, by, 38, 38); sldDlSend.setBounds (810, by, 44, 44);
 btnRvOn.setBounds (895, 588, 100, 22); cmbRvPreset.setBounds (1005, 588, 115, 22);
