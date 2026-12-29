@@ -1895,10 +1895,10 @@ VoxAIAudioProcessorEditor::VoxAIAudioProcessorEditor (VoxAIAudioProcessor& p)
     addKnob   (sldPitchDrift, "pitch_drift", amber);
     addKnob   (sldFormant, "formant", cyan);
     addToggle (btnAutoSnap, "auto_snap", "AUTO-SNAP", cyan);
+'''
 
 
-
-[29/12/2026 16:30] Abraham Mendoza: FILES["Source/CustomLookAndFeel.h"] = r'''#pragma once
+FILES["Source/CustomLookAndFeel.h"] = r'''#pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "BinaryData.h"
 
