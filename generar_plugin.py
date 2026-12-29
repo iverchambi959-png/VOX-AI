@@ -2125,7 +2125,8 @@ VoxAIAudioProcessorEditor::VoxAIAudioProcessorEditor (VoxAIAudioProcessor& p)
     addKnob   (sldPitchDrift, "pitch_drift", amber);
     addKnob   (sldFormant, "formant", cyan);
     addToggle (btnAutoSnap, "auto_snap", "AUTO-SNAP", cyan);
-[29/12/2026 16:32] Abraham Mendoza: FILES["Source/CustomLookAndFeel.h"] = r'''#pragma once
+    '''
+FILES["Source/CustomLookAndFeel.h"] = r'''#pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "BinaryData.h"
 
@@ -2196,7 +2197,7 @@ public:
         g.setColour (accent.brighter (0.4f));
         g.fillPath (pointer, juce::AffineTransform::rotation (angle).translated (centre.x, centre.y));
     }
-[29/12/2026 16:32] Abraham Mendoza: void drawToggleButton (juce::Graphics& g, juce::ToggleButton& b, bool hover, bool) override
+void drawToggleButton (juce::Graphics& g, juce::ToggleButton& b, bool hover, bool) override
     {
         auto r = b.getLocalBounds().toFloat().reduced (1.0f);
         bool on = b.getToggleState();
