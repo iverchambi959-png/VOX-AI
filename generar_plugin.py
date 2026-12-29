@@ -1895,7 +1895,451 @@ VoxAIAudioProcessorEditor::VoxAIAudioProcessorEditor (VoxAIAudioProcessor& p)
     addKnob   (sldPitchDrift, "pitch_drift", amber);
     addKnob   (sldFormant, "formant", cyan);
     addToggle (btnAutoSnap, "auto_snap", "AUTO-SNAP", cyan);
+
+
+
+[29/12/2026 16:30] Abraham Mendoza: FILES["Source/CustomLookAndFeel.h"] = r'''#pragma once
+#include <juce_gui_basics/juce_gui_basics.h>
+#include "BinaryData.h"
+
+class VoxLookAndFeel : public juce::LookAndFeel_V4
+{
+public:
+    VoxLookAndFeel()
+    {
+        auto rawKnob = juce::ImageCache::getFromMemory (BinaryData::knob_png, BinaryData::knob_pngSize);
+        if (rawKnob.isValid())
+        {
+            knobImg = juce::Image (juce::Image::ARGB, rawKnob.getWidth(), rawKnob.getHeight(), true);
+            juce::Graphics g (knobImg);
+            juce::Path circle;
+            float pad = rawKnob.getWidth() * 0.08f;
+            circle.addEllipse (pad, pad, rawKnob.getWidth() - pad * 2.0f, rawKnob.getHeight() - pad * 2.0f);
+            g.reduceClipRegion (circle);
+            g.drawImageAt (rawKnob, 0, 0);
+        }
+        setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xff12151a));
+        setColour (juce::ComboBox::textColourId, juce::Colour (0xff00d4ff));
+        setColour (juce::ComboBox::outlineColourId, juce::Colour (0xff2e3642));
+        setColour (juce::PopupMenu::backgroundColourId, juce::Colour (0xff181c22));
+        setColour (juce::PopupMenu::textColourId, juce::Colours::white);
+        setColour (juce::PopupMenu::highlightedBackgroundColourId, juce::Colour (0xff0088aa));
+    }
+
+    void drawRotarySlider (juce::Graphics& g, int x, int y, int width, int height,
+                           float sliderPos, const float rotaryStartAngle,
+                           const float rotaryEndAngle, juce::Slider& slider) override
+    {
+        auto bounds = juce::Rectangle<float> ((float) x, (float) y, (float) width, (float) height).reduced (2.0f);
+        auto radius = juce::jmin (bounds.getWidth(), bounds.getHeight()) / 2.0f;
+        auto centre = bounds.getCentre();
+        auto angle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
+
+        auto accent = slider.findColour (juce::Slider::rotarySliderFillColourId);
+        if (accent.isTransparent()) accent = juce::Colour (0xff00d4ff);
+
+        // Arco LED de valor
+        juce::Path bgArc, valArc;
+        float arcR = radius + 2.5f;
+        bgArc.addCentredArc (centre.x, centre.y, arcR, arcR, 0.0f, rotaryStartAngle, rotaryEndAngle, true);
+        valArc.addCentredArc (centre.x, centre.y, arcR, arcR, 0.0f, rotaryStartAngle, angle, true);
+        g.setColour (juce::Colour (0x55000000));
+        g.strokePath (bgArc, juce::PathStrokeType (2.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.setColour (accent);
+        g.strokePath (valArc, juce::PathStrokeType (2.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+
+        // Sombra proyectada
+        g.setColour (juce::Colour (0xaa000000));
+        g.fillEllipse (centre.x - radius + 2.0f, centre.y - radius + 4.0f, radius * 2.0f, radius * 2.0f);
+
+        if (knobImg.isValid())
+        {
+            float scale = (radius * 2.15f) / (float) knobImg.getWidth();
+            auto transform = juce::AffineTransform::translation (-knobImg.getWidth() * 0.5f, -knobImg.getHeight() * 0.5f)
+                                 .scaled (scale)
+                                 .rotated (angle)
+                                 .translated (centre.x, centre.y);
+            g.drawImageTransformed (knobImg, transform, false);
+        }
+        else
+        {
+            juce::ColourGradient grad (juce::Colour (0xff555b65), centre.x - radius * 0.4f, centre.y - radius * 0.4f,
+                                       juce::Colour (0xff1a1d22), centre.x + radius, centre.y + radius, true);
+            g.setGradientFill (grad);
+            g.fillEllipse (centre.x - radius, centre.y - radius, radius * 2.0f, radius * 2.0f);
+        }
+
+        // Indicador luminoso
+        juce::Path pointer;
+        pointer.addRoundedRectangle (-1.5f, -radius * 0.82f, 3.0f, radius * 0.38f, 1.5f);
+        g.setColour (accent.brighter (0.4f));
+        g.fillPath (pointer, juce::AffineTransform::rotation (angle).translated (centre.x, centre.y));
+    }
+[29/12/2026 16:30] Abraham Mendoza: void drawToggleButton (juce::Graphics& g, juce::ToggleButton& b, bool hover, bool) override
+    {
+        auto r = b.getLocalBounds().toFloat().reduced (1.0f);
+        bool on = b.getToggleState();
+        auto col = b.findColour (juce::ToggleButton::tickColourId);
+        if (col.isTransparent()) col = juce::Colour (0xff00d4ff);
+
+        g.setColour (on ? col.withAlpha (0.28f) : juce::Colour (0xff15181e));
+        g.fillRoundedRectangle (r, 4.0f);
+        g.setColour (on ? col : juce::Colour (0xff38404c).brighter (hover ? 0.2f : 0.0f));
+        g.drawRoundedRectangle (r, 4.0f, 1.3f);
+
+        g.setColour (on ? juce::Colours::white : juce::Colour (0xff9aa4b2));
+        g.setFont (juce::FontOptions (11.0f, juce::Font::bold));
+        g.drawFittedText (b.getButtonText(), b.getLocalBounds(), juce::Justification::centred, 1);
+    }
+
+private:
+    juce::Image knobImg;
+};
+'''
+
+FILES["Source/PluginEditor.h"] = r'''#pragma once
+#include <juce_gui_basics/juce_gui_basics.h>
+#include "PluginProcessor.h"
+#include "CustomLookAndFeel.h"
+
+class VoxAIAudioProcessorEditor : public juce::AudioProcessorEditor, private juce::Timer
+{
+public:
+    explicit VoxAIAudioProcessorEditor (VoxAIAudioProcessor&);
+    ~VoxAIAudioProcessorEditor() override;
+
+    void paint (juce::Graphics&) override;
+    void resized() override;
+    void mouseDown (const juce::MouseEvent&) override;
+    void mouseDrag (const juce::MouseEvent&) override;
+
+private:
+    void timerCallback() override;
+    void addKnob (juce::Slider& s, const juce::String& paramID, juce::Colour accent = juce::Colour (0xff00d4ff));
+    void addToggle (juce::ToggleButton& b, const juce::String& paramID, const juce::String& text, juce::Colour accent = juce::Colour (0xff00d4ff));
+    void addChoice (juce::ComboBox& c, const juce::String& paramID, const juce::StringArray& items);
+
+    void drawVUMeter (juce::Graphics& g, juce::Rectangle<float> area, float grDb, const juce::String& label);
+    void drawMelodyneEditor (juce::Graphics& g, juce::Rectangle<float> area);
+    void drawSpectralEQ (juce::Graphics& g, juce::Rectangle<float> area);
+
+    VoxAIAudioProcessor& processor;
+    VoxLookAndFeel lnf;
+    juce::Image bgImage;
+
+    using SliderAtt = juce::AudioProcessorValueTreeState::SliderAttachment;
+    using ButtonAtt = juce::AudioProcessorValueTreeState::ButtonAttachment;
+    using ComboAtt  = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
+
+    std::vector<std::unique_ptr<SliderAtt>> sliderAtts;
+    std::vector<std::unique_ptr<ButtonAtt>> buttonAtts;
+    std::vector<std::unique_ptr<ComboAtt>>  comboAtts;
+
+    // Top bar
+    juce::ToggleButton btnAiListen, btnBypass, btnAutoGain, btnSidechain;
+    juce::Slider sldAiIntensity, sldOutputTrim, sldMix;
+    juce::ComboBox cmbStyle, cmbOversampling;
+
+    // Pitch / Melodyne bar
+    juce::Slider sldPitchCenter, sldPitchDrift, sldFormant;
+    juce::ToggleButton btnAutoSnap, btnKeyLock;
+    juce::ComboBox cmbKeyRoot, cmbKeyScale;
+
+    // 1. Gate
+    juce::Slider sldGateThresh, sldGateRed;
+    juce::ToggleButton btnGateAuto;
+
+    // 2. Preamp
+    juce::Slider sldPreGain, sldPreHpf, sldPreDrive;
+    juce::ComboBox cmbPreType;
+
+    // 3. Surgical EQ
+    juce::Slider sldEq1G, sldEq2G, sldEq3G, sldEq4G;
+
+    // 4. Reso-Soothe
+    juce::ToggleButton btnResoOn;
+    juce::Slider sldResoDepth, sldResoSharp, sldResoSelect, sldResoSpeed;
+
+    // 5. FET Comp
+    juce::Slider sldFetIn, sldFetAtt, sldFetRel;
+    juce::ComboBox cmbFetRatio;
+
+    // 6. Optical Comp
+    juce::Slider sldOptoPeak, sldOptoGain;
+    juce::ComboBox cmbOptoMode;
+
+    // 7. De-Esser + Air
+    juce::Slider sldDeThresh, sldDeFreq, sldAirGain;
+    juce::ComboBox cmbAirBand;
+    juce::ToggleButton btnAirOn;
+
+    // Parallel Busses
+    juce::ToggleButton btnPcOn, btnChOn, btnDlOn, btnDlPing, btnRvOn;
+    juce::Slider sldPcCrush, sldPcTone, sldPcSend;
+    juce::ComboBox cmbPcAtt;
+
+    juce::Slider sldChRate, sldChDepth, sldChWidth, sldChSend;
+    juce::ComboBox cmbChVoices;
+
+    juce::ComboBox cmbDlTime;
+    juce::Slider sldDlFb, sldDlTape, sldDlFilter, sldDlDuck, sldDlSend;
+[29/12/2026 16:30] Abraham Mendoza: juce::ComboBox cmbRvPreset;
+    juce::Slider sldRvDecay, sldRvDamp, sldRvPre, sldRvDuck, sldRvSend;
+
+    float smoothIn = 0.0f, smoothOut = 0.0f, smoothFetGR = 0.0f, smoothOptoGR = 0.0f;
+    int draggedBlob = -1;
+    float dragStartPitch = 0.0f;
+    juce::Rectangle<float> pitchArea { 38.0f, 118.0f, 1204.0f, 185.0f };
+    juce::Rectangle<float> eqArea    { 38.0f, 345.0f, 240.0f, 210.0f };
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VoxAIAudioProcessorEditor)
+};
+'''
+
+FILES["Source/PluginEditor.cpp"] = r'''#include "PluginEditor.h"
+
+VoxAIAudioProcessorEditor::VoxAIAudioProcessorEditor (VoxAIAudioProcessor& p)
+    : AudioProcessorEditor (&p), processor (p)
+{
+    setLookAndFeel (&lnf);
+    bgImage = juce::ImageCache::getFromMemory (BinaryData::background_png, BinaryData::background_pngSize);
+
+    auto cyan  = juce::Colour (0xff00d4ff);
+    auto amber = juce::Colour (0xffff9500);
+    auto red   = juce::Colour (0xffff3b30);
+
+    // Top bar
+    addToggle (btnAiListen, "ai_listen", "AI LISTEN", cyan);
+    btnAiListen.onClick = [this] { if (btnAiListen.getToggleState()) processor.startListening(); };
+    addKnob   (sldAiIntensity, "ai_intensity", cyan);
+    addChoice (cmbStyle, "style", { "Pop / Modern", "Urban / Trap", "Podcast / Voice" });
+    addKnob   (sldOutputTrim, "output_trim", amber);
+    addToggle (btnAutoGain, "auto_gain", "AUTO GAIN", cyan);
+    addToggle (btnBypass, "bypass", "BYPASS", red);
+    addKnob   (sldMix, "mix", cyan);
+    addToggle (btnSidechain, "sidechain_on", "SIDECHAIN", cyan);
+    addChoice (cmbOversampling, "oversampling", { "2x OS", "4x OS" });
+
+    // Melodyne / Pitch controls
+    addKnob   (sldPitchCenter, "pitch_center", amber);
+    addKnob   (sldPitchDrift, "pitch_drift", amber);
+    addKnob   (sldFormant, "formant", cyan);
+    addToggle (btnAutoSnap, "auto_snap", "AUTO-SNAP", cyan);
 [29/12/2026 16:32] Abraham Mendoza: FILES["Source/CustomLookAndFeel.h"] = r'''#pragma once
+#include <juce_gui_basics/juce_gui_basics.h>
+#include "BinaryData.h"
+
+class VoxLookAndFeel : public juce::LookAndFeel_V4
+{
+public:
+    VoxLookAndFeel()
+    {
+        auto rawKnob = juce::ImageCache::getFromMemory (BinaryData::knob_png, BinaryData::knob_pngSize);
+        if (rawKnob.isValid())
+        {
+            knobImg = juce::Image (juce::Image::ARGB, rawKnob.getWidth(), rawKnob.getHeight(), true);
+            juce::Graphics g (knobImg);
+            juce::Path circle;
+            float pad = rawKnob.getWidth() * 0.08f;
+            circle.addEllipse (pad, pad, rawKnob.getWidth() - pad * 2.0f, rawKnob.getHeight() - pad * 2.0f);
+            g.reduceClipRegion (circle);
+            g.drawImageAt (rawKnob, 0, 0);
+        }
+        setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xff12151a));
+        setColour (juce::ComboBox::textColourId, juce::Colour (0xff00d4ff));
+        setColour (juce::ComboBox::outlineColourId, juce::Colour (0xff2e3642));
+        setColour (juce::PopupMenu::backgroundColourId, juce::Colour (0xff181c22));
+        setColour (juce::PopupMenu::textColourId, juce::Colours::white);
+        setColour (juce::PopupMenu::highlightedBackgroundColourId, juce::Colour (0xff0088aa));
+    }
+
+    void drawRotarySlider (juce::Graphics& g, int x, int y, int width, int height,
+                           float sliderPos, const float rotaryStartAngle,
+                           const float rotaryEndAngle, juce::Slider& slider) override
+    {
+        auto bounds = juce::Rectangle<float> ((float) x, (float) y, (float) width, (float) height).reduced (2.0f);
+        auto radius = juce::jmin (bounds.getWidth(), bounds.getHeight()) / 2.0f;
+        auto centre = bounds.getCentre();
+        auto angle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
+        auto accent = slider.findColour (juce::Slider::rotarySliderFillColourId);
+        if (accent.isTransparent()) accent = juce::Colour (0xff00d4ff);
+
+        juce::Path bgArc, valArc;
+        float arcR = radius + 2.5f;
+        bgArc.addCentredArc (centre.x, centre.y, arcR, arcR, 0.0f, rotaryStartAngle, rotaryEndAngle, true);
+        valArc.addCentredArc (centre.x, centre.y, arcR, arcR, 0.0f, rotaryStartAngle, angle, true);
+        g.setColour (juce::Colour (0x55000000));
+        g.strokePath (bgArc, juce::PathStrokeType (2.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.setColour (accent);
+        g.strokePath (valArc, juce::PathStrokeType (2.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+
+        g.setColour (juce::Colour (0xaa000000));
+        g.fillEllipse (centre.x - radius + 2.0f, centre.y - radius + 4.0f, radius * 2.0f, radius * 2.0f);
+
+        if (knobImg.isValid())
+        {
+            float scale = (radius * 2.15f) / (float) knobImg.getWidth();
+            auto transform = juce::AffineTransform::translation (-knobImg.getWidth() * 0.5f, -knobImg.getHeight() * 0.5f)
+                                 .scaled (scale).rotated (angle).translated (centre.x, centre.y);
+            g.drawImageTransformed (knobImg, transform, false);
+        }
+        else
+        {
+            juce::ColourGradient grad (juce::Colour (0xff555b65), centre.x - radius * 0.4f, centre.y - radius * 0.4f,
+                                       juce::Colour (0xff1a1d22), centre.x + radius, centre.y + radius, true);
+            g.setGradientFill (grad);
+            g.fillEllipse (centre.x - radius, centre.y - radius, radius * 2.0f, radius * 2.0f);
+        }
+
+        juce::Path pointer;
+        pointer.addRoundedRectangle (-1.5f, -radius * 0.82f, 3.0f, radius * 0.38f, 1.5f);
+        g.setColour (accent.brighter (0.4f));
+        g.fillPath (pointer, juce::AffineTransform::rotation (angle).translated (centre.x, centre.y));
+    }
+[29/12/2026 16:32] Abraham Mendoza: void drawToggleButton (juce::Graphics& g, juce::ToggleButton& b, bool hover, bool) override
+    {
+        auto r = b.getLocalBounds().toFloat().reduced (1.0f);
+        bool on = b.getToggleState();
+        auto col = b.findColour (juce::ToggleButton::tickColourId);
+        if (col.isTransparent()) col = juce::Colour (0xff00d4ff);
+
+        g.setColour (on ? col.withAlpha (0.28f) : juce::Colour (0xff15181e));
+        g.fillRoundedRectangle (r, 4.0f);
+        g.setColour (on ? col : juce::Colour (0xff38404c).brighter (hover ? 0.2f : 0.0f));
+        g.drawRoundedRectangle (r, 4.0f, 1.3f);
+        g.setColour (on ? juce::Colours::white : juce::Colour (0xff9aa4b2));
+        g.setFont (juce::FontOptions (11.0f, juce::Font::bold));
+        g.drawFittedText (b.getButtonText(), b.getLocalBounds(), juce::Justification::centred, 1);
+    }
+
+private:
+    juce::Image knobImg;
+};
+'''
+
+FILES["Source/PluginEditor.h"] = r'''#pragma once
+#include <juce_gui_basics/juce_gui_basics.h>
+#include "PluginProcessor.h"
+#include "CustomLookAndFeel.h"
+
+class VoxAIAudioProcessorEditor : public juce::AudioProcessorEditor, private juce::Timer
+{
+public:
+    explicit VoxAIAudioProcessorEditor (VoxAIAudioProcessor&);
+    ~VoxAIAudioProcessorEditor() override;
+    void paint (juce::Graphics&) override;
+    void resized() override;
+    void mouseDown (const juce::MouseEvent&) override;
+    void mouseDrag (const juce::MouseEvent&) override;
+
+private:
+    void timerCallback() override;
+    void addKnob (juce::Slider& s, const juce::String& paramID, juce::Colour accent = juce::Colour (0xff00d4ff));
+    void addToggle (juce::ToggleButton& b, const juce::String& paramID, const juce::String& text, juce::Colour accent = juce::Colour (0xff00d4ff));
+    void addChoice (juce::ComboBox& c, const juce::String& paramID, const juce::StringArray& items);
+    void drawVUMeter (juce::Graphics& g, juce::Rectangle<float> area, float grDb, const juce::String& label);
+    void drawMelodyneEditor (juce::Graphics& g, juce::Rectangle<float> area);
+    void drawSpectralEQ (juce::Graphics& g, juce::Rectangle<float> area);
+
+    VoxAIAudioProcessor& processor;
+    VoxLookAndFeel lnf;
+    juce::Image bgImage;
+
+    using SliderAtt = juce::AudioProcessorValueTreeState::SliderAttachment;
+    using ButtonAtt = juce::AudioProcessorValueTreeState::ButtonAttachment;
+    using ComboAtt  = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
+    std::vector<std::unique_ptr<SliderAtt>> sliderAtts;
+    std::vector<std::unique_ptr<ButtonAtt>> buttonAtts;
+    std::vector<std::unique_ptr<ComboAtt>>  comboAtts;
+
+    juce::ToggleButton btnAiListen, btnBypass, btnAutoGain, btnSidechain, btnAutoSnap, btnKeyLock, btnGateAuto, btnResoOn, btnAirOn, btnPcOn, btnChOn, btnDlOn, btnDlPing, btnRvOn;
+    juce::Slider sldAiIntensity, sldOutputTrim, sldMix, sldPitchCenter, sldPitchDrift, sldFormant, sldGateThresh, sldGateRed, sldPreGain, sldPreHpf, sldPreDrive;
+    juce::Slider sldEq1G, sldEq2G, sldEq3G, sldEq4G, sldResoDepth, sldResoSharp, sldResoSelect, sldResoSpeed, sldFetIn, sldFetAtt, sldFetRel, sldOptoPeak, sldOptoGain;
+    juce::Slider sldDeThresh, sldDeFreq, sldAirGain, sldPcCrush, sldPcTone, sldPcSend, sldChRate, sldChDepth, sldChWidth, sldChSend;
+    juce::Slider sldDlFb, sldDlTape, sldDlFilter, sldDlDuck, sldDlSend, sldRvDecay, sldRvDamp, sldRvPre, sldRvDuck, sldRvSend;
+    juce::ComboBox cmbStyle, cmbOversampling, cmbKeyRoot, cmbKeyScale, cmbPreType, cmbFetRatio, cmbOptoMode, cmbAirBand, cmbPcAtt, cmbChVoices, cmbDlTime, cmbRvPreset;
+
+    float smoothIn = 0.0f, smoothOut = 0.0f, smoothFetGR = 0.0f, smoothOptoGR = 0.0f, dragStartPitch = 0.0f;
+    int draggedBlob = -1;
+    juce::Rectangle<float> pitchArea { 38.0f, 118.0f, 1204.0f, 185.0f };
+    juce::Rectangle<float> eqArea    { 38.0f, 345.0f, 240.0f, 210.0f };
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VoxAIAudioProcessorEditor)
+};
+'''
+
+FILES["Source/PluginEditor.cpp"] = r'''#include "PluginEditor.h"
+[29/12/2026 16:32] Abraham Mendoza: VoxAIAudioProcessorEditor::VoxAIAudioProcessorEditor (VoxAIAudioProcessor& p)
+    : AudioProcessorEditor (&p), processor (p)
+{
+    setLookAndFeel (&lnf);
+    bgImage = juce::ImageCache::getFromMemory (BinaryData::background_png, BinaryData::background_pngSize);
+    auto cyan = juce::Colour (0xff00d4ff), amber = juce::Colour (0xffff9500), red = juce::Colour (0xffff3b30);
+
+    addToggle (btnAiListen, "ai_listen", "AI LISTEN", cyan);
+    btnAiListen.onClick = [this] { if (btnAiListen.getToggleState()) processor.startListening(); };
+    addKnob (sldAiIntensity, "ai_intensity", cyan);
+    addChoice (cmbStyle, "style", { "Pop / Modern", "Urban / Trap", "Podcast / Voice" });
+    addKnob (sldOutputTrim, "output_trim", amber);
+    addToggle (btnAutoGain, "auto_gain", "AUTO GAIN", cyan);
+    addToggle (btnBypass, "bypass", "BYPASS", red);
+    addKnob (sldMix, "mix", cyan);
+    addToggle (btnSidechain, "sidechain_on", "SIDECHAIN", cyan);
+    addChoice (cmbOversampling, "oversampling", { "2x OS", "4x OS" });
+
+    addKnob (sldPitchCenter, "pitch_center", amber);
+    addKnob (sldPitchDrift, "pitch_drift", amber);
+    addKnob (sldFormant, "formant", cyan);
+    addToggle (btnAutoSnap, "auto_snap", "AUTO-SNAP", cyan);
+    addChoice (cmbKeyRoot, "key_root", { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" });
+    addChoice (cmbKeyScale, "key_scale", { "Minor", "Major" });
+    addToggle (btnKeyLock, "key_lock", "BEAT KEY", cyan);
+
+    addKnob (sldGateThresh, "gate_thresh", cyan);
+    addKnob (sldGateRed, "gate_reduction", cyan);
+    addToggle (btnGateAuto, "gate_auto", "AI AUTO", cyan);
+
+    addKnob (sldPreGain, "pre_gain", amber);
+    addKnob (sldPreHpf, "pre_hpf", amber);
+    addChoice (cmbPreType, "pre_type", { "Tube", "Solid State" });
+    addKnob (sldPreDrive, "pre_drive", red);
+
+    addKnob (sldEq1G, "eq1_gain", cyan); addKnob (sldEq2G, "eq2_gain", cyan);
+    addKnob (sldEq3G, "eq3_gain", cyan); addKnob (sldEq4G, "eq4_gain", cyan);
+
+    addToggle (btnResoOn, "reso_active", "SOOTHE ON", cyan);
+    addKnob (sldResoDepth, "reso_depth", cyan); addKnob (sldResoSharp, "reso_sharp", cyan);
+[29/12/2026 16:34] Abraham Mendoza: cmbDlTime.setBounds (572, by + 8, 56, 24);
+sldDlFb.setBounds (635, by, 38, 38); sldDlTape.setBounds (678, by, 38, 38); sldDlFilter.setBounds (721, by, 38, 38);
+sldDlDuck.setBounds (764, by, 38, 38); sldDlSend.setBounds (810, by, 44, 44);
+btnRvOn.setBounds (895, 588, 100, 22); cmbRvPreset.setBounds (1005, 588, 115, 22);
+sldRvDecay.setBounds (895, by, 40, 40); sldRvDamp.setBounds (942, by, 40, 40);
+sldRvPre.setBounds (989, by, 40, 40); sldRvDuck.setBounds (1036, by, 40, 40); sldRvSend.setBounds (1150, by, 46, 46);
+}
+void VoxAIAudioProcessorEditor::mouseDown (const juce::MouseEvent& e)
+{
+auto blobs = processor.pitch.snapshot();
+if (blobs.empty() || ! pitchArea.contains (e.position)) return;
+auto roll = pitchArea.withTrimmedLeft (46.0f).withTrimmedBottom (34.0f);
+double minPpq = blobs.front().startPpq, maxPpq = juce::jmax (minPpq + 4.0, blobs.back().endPpq);
+float rowH = roll.getHeight() / 31.0f;
+for (size_t i = 0; i < blobs.size(); ++i)
+{
+float x1 = juce::jmap ((float) blobs[i].startPpq, (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
+float x2 = juce::jmap ((float) blobs[i].endPpq,   (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
+float y = roll.getBottom() - (blobs[i].meanMidi + blobs[i].pitchOffset - 45.0f + 0.5f) * rowH;
+if (juce::Rectangle (x1 - 4.0f, y - rowH, juce::jmax (12.0f, x2 - x1 + 8.0f), rowH * 2.0f).contains (e.position))
+{ draggedBlob = (int) i; dragStartPitch = blobs[i].pitchOffset; break; }
+}
+}
+void VoxAIAudioProcessorEditor::mouseDrag (const juce::MouseEvent& e)
+{
+if (draggedBlob >= 0) { processor.pitch.setBlobOffset ((size_t) draggedBlob, dragStartPitch - e.getDistanceFromDragStartY() / 6.0f); repaint(); }
+}
+'''
+
+
+FILES["Source/CustomLookAndFeel.h"]= r'''#pragma once
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "BinaryData.h"
 
