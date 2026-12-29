@@ -16,10 +16,10 @@ jobs:
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release
 
       - name: Compilar Plugin VST3
-        run: cmake --build build --config Release --target VOX-AI_VST3
+        run: cmake --build build --config Release
 
       - name: Subir VST3 compilado
         uses: actions/upload-artifact@v4
         with:
           name: VOX-AI-Windows-VST3
-          path: build/VOX-AI_artefacts/Release/VST3/
+          path: build/**/*_artefacts/Release/VST3/
