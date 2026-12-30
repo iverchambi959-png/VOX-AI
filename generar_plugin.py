@@ -883,7 +883,7 @@ g.strokePath (arc, juce::PathStrokeType (3.4f, juce::PathStrokeType::curved, juc
 int pct = juce::roundToInt (processorRef.getListenProgress() * 100.0f);
 g.setColour (juce::Colours::white);
 g.setFont (juce::FontOptions (20.0f, juce::Font::bold));
-g.drawText ("ESCUCHANDO VOZ...", (int) (cx - 170), (int) (cy - 22), 340, 26, juce::Justification::centred);in
+g.drawText ("ESCUCHANDO VOZ...", (int) (cx - 170), (int) (cy - 22), 340, 26, juce::Justification::centred);
 g.setColour (cBlue);
 g.setFont (juce::FontOptions (14.0f, juce::Font::bold));
 g.drawText ("ANALIZANDO CON IA  " + juce::String (pct) + "%", (int) (cx - 170), (int) (cy + 8), 340, 22, juce::Justification::centred);
