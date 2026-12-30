@@ -2316,6 +2316,56 @@ sldDlDuck.setBounds (764, by, 38, 38); sldDlSend.setBounds (810, by, 44, 44);
 btnRvOn.setBounds (895, 588, 100, 22); cmbRvPreset.setBounds (1005, 588, 115, 22);
 sldRvDecay.setBounds (895, by, 40, 40); sldRvDamp.setBounds (942, by, 40, 40);
 sldRvPre.setBounds (989, by, 40, 40); sldRvDuck.setBounds (1036, by, 40, 40); sldRvSend.setBounds (1150, by, 46, 46);
+// --- BARRA SUPERIOR (AI LISTEN, INTENSITY, STYLE, OUTPUT) ---
+    btnAIListen.setBounds   (45,  55, 195, 48);
+    sldAIIntensity.setBounds(375, 44,  68, 68);
+    cmbStyle.setBounds      (665, 56, 205, 44);
+    sldOutputTrim.setBounds (1025,44,  68, 68);
+
+    // --- 1. GATE / DE-NOISE ---
+    sldGateThresh.setBounds (560, 292, 46, 46);
+    sldGateRed.setBounds    (622, 292, 46, 46);
+
+    // --- 2. RESO-SOOTHE ---
+    sldResoDepth.setBounds  (560, 448, 46, 46);
+    sldResoSharp.setBounds  (622, 448, 46, 46);
+
+    // --- 3. PREAMP DRIVE ---
+    sldPreIn.setBounds      (845, 292, 44, 44);
+    sldPreDrive.setBounds   (912, 292, 44, 44);
+    sldPreTone.setBounds    (978, 292, 44, 44);
+
+    // --- 4. FET COMP ---
+    sldFetIn.setBounds      (555, 372, 42, 42);
+    sldFetOut.setBounds     (608, 372, 42, 42);
+    sldFetAtt.setBounds     (660, 372, 42, 42);
+    sldFetRel.setBounds     (712, 372, 42, 42);
+
+    // --- 5. SMART DE-ESSER & AIR ---
+    sldDeEssFreq.setBounds  (845, 448, 44, 44);
+    sldDeEssAmt.setBounds   (912, 448, 44, 44);
+    sldAirGain.setBounds    (978, 448, 44, 44);
+
+    // --- 6. OPTICAL COMP ---
+    sldOptPeak.setBounds    (860, 372, 46, 46);
+    sldOptGain.setBounds    (935, 372, 46, 46);
+
+    // --- PARALLEL COMP & STEREO CHORUS ---
+    sldParThresh.setBounds  (48,  538, 42, 42);
+    sldParRatio.setBounds   (102, 538, 42, 42);
+    sldParAtt.setBounds     (156, 538, 42, 42);
+    sldParRel.setBounds     (210, 538, 42, 42);
+    sldParLevel.setBounds   (268, 532, 52, 52);
+
+    sldChRate.setBounds     (365, 538, 42, 42);
+    sldChDepth.setBounds    (418, 538, 42, 42);
+    sldChWidth.setBounds    (471, 538, 42, 42);
+    sldChMix.setBounds      (524, 538, 42, 42);
+
+    // --- BARRA INFERIOR ---
+    sldMix.setBounds        (270, 622, 44, 44);
+    btnBypass.setBounds     (38,  632, 95, 26);
+    btnAutoGain.setBounds   (415, 632, 105, 26);
 setSize (1360, 720);
 }
 void VoxAIAudioProcessorEditor::mouseDown (const juce::MouseEvent& e)
