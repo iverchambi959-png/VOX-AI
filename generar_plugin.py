@@ -2523,7 +2523,7 @@ VoxAIAudioProcessorEditor::VoxAIAudioProcessorEditor (VoxAIAudioProcessor& p)
     addKnob (sldEq3G, "eq3_gain", cyan); addKnob (sldEq4G, "eq4_gain", cyan);
 
     addToggle (btnResoOn, "reso_active", "SOOTHE ON", cyan);
-    addKnob (sldResoDepth, "reso_depth", cyan); addKnob (sldResoSharp, "reso_sharp", cyan);int by = 602
+    addKnob (sldResoDepth, "reso_depth", cyan); addKnob (sldResoSharp, "reso_sharp", cyan); int by = 602;
 cmbDlTime.setBounds (572, by + 8, 56, 24);
 sldDlFb.setBounds (635, by, 38, 38); sldDlTape.setBounds (678, by, 38, 38); sldDlFilter.setBounds (721, by, 38, 38);
 sldDlDuck.setBounds (764, by, 38, 38); sldDlSend.setBounds (810, by, 44, 44);
@@ -2533,7 +2533,7 @@ sldRvPre.setBounds (989, by, 40, 40); sldRvDuck.setBounds (1036, by, 40, 40); sl
 }
 void VoxAIAudioProcessorEditor::mouseDown (const juce::MouseEvent& e)
 {
-auto blobs = processor.pitch.snapshot();
+auto blobs = processor.pitch.getBlods();
 if (blobs.empty() || ! pitchArea.contains (e.position)) return;
 auto roll = pitchArea.withTrimmedLeft (46.0f).withTrimmedBottom (34.0f);
 double minPpq = blobs.front().startPpq, maxPpq = juce::jmax (minPpq + 4.0, blobs.back().endPpq);
