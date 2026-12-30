@@ -2542,14 +2542,14 @@ for (size_t i = 0; i < blobs.size(); ++i)
 {
 float x1 = juce::jmap ((float) blobs[i].start, (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
 float x2 = juce::jmap ((float) blobs[i].end,   (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
-float y = roll.getBottom() -  blobs[i].pitchOffset - 45.0f + 0.5f) * rowH;
+float y = roll.getBottom() -  (blobs[i].target - 45.0f + 0.5f) * rowH;
 if (juce::Rectangle (x1 - 4.0f, y - rowH, juce::jmax (12.0f, x2 - x1 + 8.0f), rowH * 2.0f).contains (e.position))
 { draggedBlob = (int) i; dragStartPitch = blobs[i].target; break; }
 }
 }
 void VoxAIAudioProcessorEditor::mouseDrag (const juce::MouseEvent& e)
 {
-if (draggedBlob >= 0) { processor.pitch.setBlobTarget ((size_t) draggedBlob, dragStartPitch - e.getDistanceFromDragStartY() / 6.0f); repaint(); }
+if (draggedBlob >= 0) { processor.pitch.setTarget ((size_t) draggedBlob, dragStartPitch - e.getDistanceFromDragStartY() / 6.0f); repaint(); }
 }
 '''
 def placeholder_png(path, w, h, rgb):
