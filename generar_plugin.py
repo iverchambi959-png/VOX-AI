@@ -416,7 +416,7 @@ for (int c = 0; c < 2; ++c) { hpf[c].reset(); lowShelf[c].reset(); highShelf[c].
 deEsserDetector.set (6800.0f, 2.5f, sr); deEsserDetector.reset();
 capVoice.assign ((size_t) (sr * 3.0), 0.0f); setLatencySamples (pitch.getLatency());
 }
-void VoxAIAudioProcessor::processBlock (juce::AudioBuffer& buffer, juce::MidiBuffer&)
+void VoxAIAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
 juce::ScopedNoDenormals noDenormals;
 int numSamples = buffer.getNumSamples();
@@ -432,7 +432,7 @@ return;
 // Guardar señal limpia compensada con latencia exacta (cero doble voz en Wet/Dry)
 int dSize = dryDelayBuf.getNumSamples();
 int lat = pitch.getLatency();
-juce::AudioBuffer alignedDry (2, numSamples);
+juce::AudioBuffer<float> alignedDry (2, numSamples);
 for (int i = 0; i < numSamples; ++i)
 {
 int readP = (dryWritePos - lat + dSize) % dSize;
@@ -497,7 +497,7 @@ mainIn.setSample (c, i, x);
 ledSooth = juce::jlimit (0.0f, 1.0f, sooth * vuIn * 3.0f);
 ledDeEss = juce::jlimit (0.0f, 1.0f, deEssEnv * 18.0f);
 // 4. Preamp Drive limpio (ganancia unitaria)
-juce::dsp::AudioBlock rawBlock (mainIn);
+juce::dsp::AudioBlock<float> rawBlock (mainIn);
 int osIdx = juce::jlimit (0, 3, (int) apvts.getRawParameterValue ("osMode")->load());
 float driveAmt = apvts.getRawParameterValue ("preDrive")->load() * 0.01f;
 if (driveAmt > 0.01f)
