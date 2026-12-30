@@ -344,7 +344,7 @@ for (int c = 0; c < 2; ++c) { hpf[c].reset(); lowShelf[c].reset(); highShelf[c].
 deEsserDetector.set (6800.0f, 2.5f, sr); deEsserDetector.reset();
 capVoice.assign ((size_t) (sr * 3.0), 0.0f); setLatencySamples (pitch.getLatency());
 }
-void VoxAIAudioProcessor::processBlock (juce::AudioBuffer& buffer, juce::MidiBuffer&)
+void VoxAIAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
 {
 juce::ScopedNoDenormals noDenormals;
 int numSamples = buffer.getNumSamples();
