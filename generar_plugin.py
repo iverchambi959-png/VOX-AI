@@ -285,10 +285,10 @@ else voiced = false;
 void PitchEngine::renderGrain (float formantRatio)
 {
 int halfWin = juce::jlimit (32, 512, juce::roundToInt (period));
-juce::int64 centerIn = writePos - latency, centerOut = juce::roundToInt64 (nextSynth);
+juce::int64 centerIn = writePos - latency, centerOut = (juce::int64) std::llround (nextSynth);
 for (int k = -halfWin; k <= halfWin; ++k)
 {
-float win = 0.5f * (1.0f + std::cos (juce::MathConstants::pi * (float) k / (float) halfWin));
+float win = 0.5f * (1.0f + std::cos (juce::MathConstants<float>::pi * (float) k / (float) halfWin));
 double srcOffset = (double) k * (double) formantRatio;
 juce::int64 idx0 = centerIn + (juce::int64) std::floor (srcOffset);
 float frac = (float) (srcOffset - std::floor (srcOffset));
