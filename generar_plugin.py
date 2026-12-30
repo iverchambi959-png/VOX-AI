@@ -2270,7 +2270,7 @@ private:
 '''
 
 FILES["Source/PluginEditor.cpp"] = r'''#include "PluginEditor.h"
-[29/12/2026 16:32] Abraham Mendoza: VoxAIAudioProcessorEditor::VoxAIAudioProcessorEditor (VoxAIAudioProcessor& p)
+ VoxAIAudioProcessorEditor::VoxAIAudioProcessorEditor (VoxAIAudioProcessor& p)
     : AudioProcessorEditor (&p), processor (p)
 {
     setLookAndFeel (&lnf);
@@ -2310,7 +2310,7 @@ FILES["Source/PluginEditor.cpp"] = r'''#include "PluginEditor.h"
 
     addToggle (btnResoOn, "reso_active", "SOOTHE ON", cyan);
     addKnob (sldResoDepth, "reso_depth", cyan); addKnob (sldResoSharp, "reso_sharp", cyan);
-[29/12/2026 16:34] Abraham Mendoza: cmbDlTime.setBounds (572, by + 8, 56, 24);
+int by = 602 ; cmbDlTime.setBounds (572, by + 8, 56, 24);
 sldDlFb.setBounds (635, by, 38, 38); sldDlTape.setBounds (678, by, 38, 38); sldDlFilter.setBounds (721, by, 38, 38);
 sldDlDuck.setBounds (764, by, 38, 38); sldDlSend.setBounds (810, by, 44, 44);
 btnRvOn.setBounds (895, 588, 100, 22); cmbRvPreset.setBounds (1005, 588, 115, 22);
