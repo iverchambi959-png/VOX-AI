@@ -537,4 +537,4 @@ def main():
             f.write(content.lstrip("\n"))
         print("[OK]", path)
 
-    main()
+main()
