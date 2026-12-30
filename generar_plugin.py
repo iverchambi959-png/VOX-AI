@@ -2317,7 +2317,6 @@ btnRvOn.setBounds (895, 588, 100, 22); cmbRvPreset.setBounds (1005, 588, 115, 22
 sldRvDecay.setBounds (895, by, 40, 40); sldRvDamp.setBounds (942, by, 40, 40);
 sldRvPre.setBounds (989, by, 40, 40); sldRvDuck.setBounds (1036, by, 40, 40); sldRvSend.setBounds (1150, by, 46, 46);
 setSize (1360, 720);
-startTimerhz (30);
 }
 void VoxAIAudioProcessorEditor::mouseDown (const juce::MouseEvent& e)
 {
