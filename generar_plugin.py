@@ -420,8 +420,8 @@ else if (s == 1) { sp ("preDrive", 45); sp ("airGain", 5.0f); sp ("compPeak", 65
 else if (s == 2) { sp ("preDrive", 35); sp ("lowGain", 3.0f); sp ("compPeak", 50); sp ("tuneCenter", 50); }
 else if (s == 3) { sp ("preDrive", 70); sp ("airGain", 2.0f); sp ("compPeak", 70); sp ("tuneCenter", 20); }
 }
-void VoxAIAudioProcessor::getStateInformation (juce::MemoryBlock& d) { if (auto xml = apvts.copyState().createXml()) copyXmlToBinary (xml, d); }
-void VoxAIAudioProcessor::setStateInformation (const void d, int s) { if (auto xml = getXmlFromBinary (d, s)) if (xml->hasTagName (apvts.state.getType())) apvts.replaceState (juce::ValueTree::fromXml (xml)); }
+void VoxAIAudioProcessor::getStateInformation (juce::MemoryBlock& d) { if (auto xml = apvts.copyState().createXml()) copyXmlToBinary (*xml, d); }
+void VoxAIAudioProcessor::setStateInformation (const void* d, int s) { if (auto xml = getXmlFromBinary (d, s)) if (xml->hasTagName (apvts.state.getType())) apvts.replaceState (juce::ValueTree::fromXml (*xml)); }
 juce::AudioProcessorEditor VoxAIAudioProcessor::createEditor() { return new VoxAIAudioProcessorEditor (this); }
 juce::AudioProcessor JUCE_CALLTYPE createPluginFilter() { return new VoxAIAudioProcessor(); }
 '''
