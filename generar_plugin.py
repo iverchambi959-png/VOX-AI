@@ -584,10 +584,10 @@ juce::Label chorusLbl, delayTimeLbl, delayFbLbl, delayToneLbl, delayMixLbl, revS
 using SliderAtt = juce::AudioProcessorValueTreeState::SliderAttachment;
 using ButtonAtt = juce::AudioProcessorValueTreeState::ButtonAttachment;
 using ComboAtt  = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
-std::unique_ptr bypassAtt, autoGainAtt, sidechainAtt, aiListenAtt, minorAtt;
-std::unique_ptr osAtt, styleAtt, keyAtt;
-std::unique_ptr mixAtt, trimAtt, tuneAtt, formantAtt, driveAtt, hpfAtt, lowAtt, airAtt, deEssAtt, compPeakAtt, compGainAtt;
-std::unique_ptr chorusAtt, delayTimeAtt, delayFbAtt, delayToneAtt, delayMixAtt, revSizeAtt, revDampAtt, revMixAtt;
+std::unique_ptr<ButtonAtt> bypassAtt, autoGainAtt, sidechainAtt, aiListenAtt, minorAtt;
+    std::unique_ptr<ComboAtt> osAtt, styleAtt, keyAtt;
+    std::unique_ptr<SliderAtt> mixAtt, trimAtt, tuneAtt, formantAtt, driveAtt, hpfAtt, lowAtt, airAtt, deEssAtt, compPeakAtt, compGainAtt;
+    std::unique_ptr<SliderAtt> chorusAtt, delayTimeAtt, delayFbAtt, delayToneAtt, delayMixAtt, revSizeAtt, revDampAtt, revMixAtt;
 float animVuIn = 0.0f, animVuOut = 0.0f, animGr = 0.0f;
 JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VoxAIAudioProcessorEditor)
 };
@@ -626,16 +626,16 @@ setupKnob (chorusKnob, chorusLbl, "DOUBLER", cViolet);
 setupKnob (delayTimeKnob, delayTimeLbl, "DLY TIME", cViolet); setupKnob (delayFbKnob, delayFbLbl, "FEEDBACK", cViolet); setupKnob (delayToneKnob, delayToneLbl, "DLY TONE", cViolet); setupKnob (delayMixKnob, delayMixLbl, "DLY MIX", cViolet);
 setupKnob (revSizeKnob, revSizeLbl, "REV SIZE", cViolet); setupKnob (revDampKnob, revDampLbl, "DAMPING", cViolet); setupKnob (revMixKnob, revMixLbl, "REV MIX", cViolet);
 setupKnob (mixKnob, mixLbl, "WET / DRY", cCyan); setupKnob (trimKnob, trimLbl, "OUTPUT", cCyan);
-bypassAtt = std::make_unique (processorRef.apvts, "bypass", bypassBtn); autoGainAtt = std::make_unique (processorRef.apvts, "autoGain", autoGainBtn);
-sidechainAtt = std::make_unique (processorRef.apvts, "scEnable", sidechainBtn); aiListenAtt = std::make_unique (processorRef.apvts, "aiListen", aiListenBtn); minorAtt = std::make_unique (processorRef.apvts, "scaleMinor", minorBtn);
-osAtt = std::make_unique (processorRef.apvts, "osMode", osBox); styleAtt = std::make_unique (processorRef.apvts, "aiStyle", styleBox); keyAtt = std::make_unique (processorRef.apvts, "scaleRoot", keyBox);
-tuneAtt = std::make_unique (processorRef.apvts, "tuneCenter", tuneKnob); formantAtt = std::make_unique (processorRef.apvts, "formant", formantKnob);
-driveAtt = std::make_unique (processorRef.apvts, "preDrive", driveKnob); hpfAtt = std::make_unique (processorRef.apvts, "hpfFreq", hpfKnob); lowAtt = std::make_unique (processorRef.apvts, "lowGain", lowKnob); airAtt = std::make_unique (processorRef.apvts, "airGain", airKnob); deEssAtt = std::make_unique (processorRef.apvts, "deEss", deEssKnob);
-compPeakAtt = std::make_unique (processorRef.apvts, "compPeak", compPeakKnob); compGainAtt = std::make_unique (processorRef.apvts, "compGain", compGainKnob);
-chorusAtt = std::make_unique (processorRef.apvts, "chorusMix", chorusKnob);
-delayTimeAtt = std::make_unique (processorRef.apvts, "delayTime", delayTimeKnob); delayFbAtt = std::make_unique (processorRef.apvts, "delayFb", delayFbKnob); delayToneAtt = std::make_unique (processorRef.apvts, "delayTone", delayToneKnob); delayMixAtt = std::make_unique (processorRef.apvts, "delayMix", delayMixKnob);
-revSizeAtt = std::make_unique (processorRef.apvts, "revSize", revSizeKnob); revDampAtt = std::make_unique (processorRef.apvts, "revDamp", revDampKnob); revMixAtt = std::make_unique (processorRef.apvts, "revMix", revMixKnob);
-mixAtt = std::make_unique (processorRef.apvts, "mix", mixKnob); trimAtt = std::make_unique (processorRef.apvts, "outTrim", trimKnob);
+bypassAtt = std::make_unique<ButtonAtt> (processorRef.apvts, "bypass", bypassBtn); autoGainAtt = std::make_unique<ButtonAtt> (processorRef.apvts, "autoGain", autoGainBtn);
+    sidechainAtt = std::make_unique<ButtonAtt> (processorRef.apvts, "scEnable", sidechainBtn); aiListenAtt = std::make_unique<ButtonAtt> (processorRef.apvts, "aiListen", aiListenBtn); minorAtt = std::make_unique<ButtonAtt> (processorRef.apvts, "scaleMinor", minorBtn);
+    osAtt = std::make_unique<ComboAtt> (processorRef.apvts, "osMode", osBox); styleAtt = std::make_unique<ComboAtt> (processorRef.apvts, "aiStyle", styleBox); keyAtt = std::make_unique<ComboAtt> (processorRef.apvts, "scaleRoot", keyBox);
+    tuneAtt = std::make_unique<SliderAtt> (processorRef.apvts, "tuneCenter", tuneKnob); formantAtt = std::make_unique<SliderAtt> (processorRef.apvts, "formant", formantKnob);
+    driveAtt = std::make_unique<SliderAtt> (processorRef.apvts, "preDrive", driveKnob); hpfAtt = std::make_unique<SliderAtt> (processorRef.apvts, "hpfFreq", hpfKnob); lowAtt = std::make_unique<SliderAtt> (processorRef.apvts, "lowGain", lowKnob); airAtt = std::make_unique<SliderAtt> (processorRef.apvts, "airGain", airKnob); deEssAtt = std::make_unique<SliderAtt> (processorRef.apvts, "deEss", deEssKnob);
+    compPeakAtt = std::make_unique<SliderAtt> (processorRef.apvts, "compPeak", compPeakKnob); compGainAtt = std::make_unique<SliderAtt> (processorRef.apvts, "compGain", compGainKnob);
+    chorusAtt = std::make_unique<SliderAtt> (processorRef.apvts, "chorusMix", chorusKnob);
+    delayTimeAtt = std::make_unique<SliderAtt> (processorRef.apvts, "delayTime", delayTimeKnob); delayFbAtt = std::make_unique<SliderAtt> (processorRef.apvts, "delayFb", delayFbKnob); delayToneAtt = std::make_unique<SliderAtt> (processorRef.apvts, "delayTone", delayToneKnob); delayMixAtt = std::make_unique<SliderAtt> (processorRef.apvts, "delayMix", delayMixKnob);
+    revSizeAtt = std::make_unique<SliderAtt> (processorRef.apvts, "revSize", revSizeKnob); revDampAtt = std::make_unique<SliderAtt> (processorRef.apvts, "revDamp", revDampKnob); revMixAtt = std::make_unique<SliderAtt> (processorRef.apvts, "revMix", revMixKnob);
+    mixAtt = std::make_unique<SliderAtt> (processorRef.apvts, "mix", mixKnob); trimAtt = std::make_unique<SliderAtt> (processorRef.apvts, "outTrim", trimKnob);
 setSize (980, 560); startTimerHz (30);
 }
 VoxAIAudioProcessorEditor::~VoxAIAudioProcessorEditor() { setLookAndFeel (nullptr); }
