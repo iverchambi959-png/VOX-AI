@@ -2590,56 +2590,7 @@ private:
 };
 '''
 
-FILES["Source/PluginEditor.h"] = r'''#pragma once
-#include <juce_gui_basics/juce_gui_basics.h>
-#include "PluginProcessor.h"
-#include "CustomLookAndFeel.h"
 
-class VoxAIAudioProcessorEditor : public juce::AudioProcessorEditor, private juce::Timer
-{
-public:
-    explicit VoxAIAudioProcessorEditor (VoxAIAudioProcessor&);
-    ~VoxAIAudioProcessorEditor() override;
-    void paint (juce::Graphics&) override;
-    void resized() override;
-    void mouseDown (const juce::MouseEvent&) override;
-    void mouseDrag (const juce::MouseEvent&) override;
-
-private:
-    void timerCallback() override;
-    void addKnob (juce::Slider& s, const juce::String& paramID, juce::Colour accent = juce::Colour (0xff00d4ff));
-    void addToggle (juce::ToggleButton& b, const juce::String& paramID, const juce::String& text, juce::Colour accent = juce::Colour (0xff00d4ff));
-    void addChoice (juce::ComboBox& c, const juce::String& paramID, const juce::StringArray& items);
-    void drawVUMeter (juce::Graphics& g, juce::Rectangle<float> area, float grDb, const juce::String& label);
-    void drawMelodyneEditor (juce::Graphics& g, juce::Rectangle<float> area);
-    void drawSpectralEQ (juce::Graphics& g, juce::Rectangle<float> area);
-
-    VoxAIAudioProcessor& processor;
-    VoxLookAndFeel lnf;
-    juce::Image bgImage;
-
-    using SliderAtt = juce::AudioProcessorValueTreeState::SliderAttachment;
-    using ButtonAtt = juce::AudioProcessorValueTreeState::ButtonAttachment;
-    using ComboAtt  = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
-    std::vector<std::unique_ptr<SliderAtt>> sliderAtts;
-    std::vector<std::unique_ptr<ButtonAtt>> buttonAtts;
-    std::vector<std::unique_ptr<ComboAtt>>  comboAtts;
-
-    juce::ToggleButton btnAiListen, btnBypass, btnAutoGain, btnSidechain, btnAutoSnap, btnKeyLock, btnGateAuto, btnResoOn, btnAirOn, btnPcOn, btnChOn, btnDlOn, btnDlPing, btnRvOn;
-    juce::Slider sldAiIntensity, sldOutputTrim, sldMix, sldPitchCenter, sldPitchDrift, sldFormant, sldGateThresh, sldGateRed, sldPreGain, sldPreHpf, sldPreDrive;
-    juce::Slider sldEq1G, sldEq2G, sldEq3G, sldEq4G, sldResoDepth, sldResoSharp, sldResoSelect, sldResoSpeed, sldFetIn, sldFetAtt, sldFetRel, sldOptoPeak, sldOptoGain;
-    juce::Slider sldDeThresh, sldDeFreq, sldAirGain, sldPcCrush, sldPcTone, sldPcSend, sldChRate, sldChDepth, sldChWidth, sldChSend;
-    juce::Slider sldDlFb, sldDlTape, sldDlFilter, sldDlDuck, sldDlSend, sldRvDecay, sldRvDamp, sldRvPre, sldRvDuck, sldRvSend;
-    juce::ComboBox cmbStyle, cmbOversampling, cmbKeyRoot, cmbKeyScale, cmbPreType, cmbFetRatio, cmbOptoMode, cmbAirBand, cmbPcAtt, cmbChVoices, cmbDlTime, cmbRvPreset;
-
-    float smoothIn = 0.0f, smoothOut = 0.0f, smoothFetGR = 0.0f, smoothOptoGR = 0.0f, dragStartPitch = 0.0f;
-    int draggedBlob = -1;
-    juce::Rectangle<float> pitchArea { 38.0f, 118.0f, 1204.0f, 185.0f };
-    juce::Rectangle<float> eqArea    { 38.0f, 345.0f, 240.0f, 210.0f };
-
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VoxAIAudioProcessorEditor)
-};
-'''
 
 
 def placeholder_png(path, w, h, rgb):
