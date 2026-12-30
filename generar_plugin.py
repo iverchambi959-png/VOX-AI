@@ -2319,23 +2319,23 @@ sldRvPre.setBounds (989, by, 40, 40); sldRvDuck.setBounds (1036, by, 40, 40); sl
 }
 void VoxAIAudioProcessorEditor::mouseDown (const juce::MouseEvent& e)
 {
-auto blobs = processor.pitch.snapshot();
+auto blobs = processor.pitch.getBlobs();
 if (blobs.empty() || ! pitchArea.contains (e.position)) return;
 auto roll = pitchArea.withTrimmedLeft (46.0f).withTrimmedBottom (34.0f);
-double minPpq = blobs.front().startPpq, maxPpq = juce::jmax (minPpq + 4.0, blobs.back().endPpq);
+double minPpq = blobs.front().start, maxPpq = juce::jmax (minPpq + 4.0, blobs.back().end);
 float rowH = roll.getHeight() / 31.0f;
 for (size_t i = 0; i < blobs.size(); ++i)
 {
-float x1 = juce::jmap ((float) blobs[i].startPpq, (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
-float x2 = juce::jmap ((float) blobs[i].endPpq,   (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
-float y = roll.getBottom() - (blobs[i].meanMidi + blobs[i].pitchOffset - 45.0f + 0.5f) * rowH;
+float x1 = juce::jmap ((float) blobs[i].start, (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
+float x2 = juce::jmap ((float) blobs[i].end,   (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
+float y = roll.getBottom() - (blobs[i].target - 45.0f + 0.5f) * rowH;
 if (juce::Rectangle (x1 - 4.0f, y - rowH, juce::jmax (12.0f, x2 - x1 + 8.0f), rowH * 2.0f).contains (e.position))
-{ draggedBlob = (int) i; dragStartPitch = blobs[i].pitchOffset; break; }
+{ draggedBlob = (int) i; dragStartPitch = blobs[i].target; break; }
 }
 }
 void VoxAIAudioProcessorEditor::mouseDrag (const juce::MouseEvent& e)
 {
-if (draggedBlob >= 0) { processor.pitch.setBlobOffset ((size_t) draggedBlob, dragStartPitch - e.getDistanceFromDragStartY() / 6.0f); repaint(); }
+if (draggedBlob >= 0) { processor.pitch.setManualNote (draggedBlob, dragStartPitch - e.getDistanceFromDragStartY() / 6.0f); repaint(); }
 }
 '''
 
@@ -2483,75 +2483,7 @@ private:
 };
 '''
 
-FILES["Source/PluginEditor.cpp"] = r'''#include "PluginEditor.h"
-VoxAIAudioProcessorEditor::VoxAIAudioProcessorEditor (VoxAIAudioProcessor& p)
-    : AudioProcessorEditor (&p), processor (p)
-{
-    setLookAndFeel (&lnf);
-    bgImage = juce::ImageCache::getFromMemory (BinaryData::background_png, BinaryData::background_pngSize);
-    auto cyan = juce::Colour (0xff00d4ff), amber = juce::Colour (0xffff9500), red = juce::Colour (0xffff3b30);
 
-    addToggle (btnAiListen, "ai_listen", "AI LISTEN", cyan);
-    btnAiListen.onClick = [this] { if (btnAiListen.getToggleState()) processor.startListening(); };
-    addKnob (sldAiIntensity, "ai_intensity", cyan);
-    addChoice (cmbStyle, "style", { "Pop / Modern", "Urban / Trap", "Podcast / Voice" });
-    addKnob (sldOutputTrim, "output_trim", amber);
-    addToggle (btnAutoGain, "auto_gain", "AUTO GAIN", cyan);
-    addToggle (btnBypass, "bypass", "BYPASS", red);
-    addKnob (sldMix, "mix", cyan);
-    addToggle (btnSidechain, "sidechain_on", "SIDECHAIN", cyan);
-    addChoice (cmbOversampling, "oversampling", { "2x OS", "4x OS" });
-
-    addKnob (sldPitchCenter, "pitch_center", amber);
-    addKnob (sldPitchDrift, "pitch_drift", amber);
-    addKnob (sldFormant, "formant", cyan);
-    addToggle (btnAutoSnap, "auto_snap", "AUTO-SNAP", cyan);
-    addChoice (cmbKeyRoot, "key_root", { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" });
-    addChoice (cmbKeyScale, "key_scale", { "Minor", "Major" });
-    addToggle (btnKeyLock, "key_lock", "BEAT KEY", cyan);
-
-    addKnob (sldGateThresh, "gate_thresh", cyan);
-    addKnob (sldGateRed, "gate_reduction", cyan);
-    addToggle (btnGateAuto, "gate_auto", "AI AUTO", cyan);
-
-    addKnob (sldPreGain, "pre_gain", amber);
-    addKnob (sldPreHpf, "pre_hpf", amber);
-    addChoice (cmbPreType, "pre_type", { "Tube", "Solid State" });
-    addKnob (sldPreDrive, "pre_drive", red);
-
-    addKnob (sldEq1G, "eq1_gain", cyan); addKnob (sldEq2G, "eq2_gain", cyan);
-    addKnob (sldEq3G, "eq3_gain", cyan); addKnob (sldEq4G, "eq4_gain", cyan);
-
-    addToggle (btnResoOn, "reso_active", "SOOTHE ON", cyan);
-    addKnob (sldResoDepth, "reso_depth", cyan); addKnob (sldResoSharp, "reso_sharp", cyan); int by = 602;
-cmbDlTime.setBounds (572, by + 8, 56, 24);
-sldDlFb.setBounds (635, by, 38, 38); sldDlTape.setBounds (678, by, 38, 38); sldDlFilter.setBounds (721, by, 38, 38);
-sldDlDuck.setBounds (764, by, 38, 38); sldDlSend.setBounds (810, by, 44, 44);
-btnRvOn.setBounds (895, 588, 100, 22); cmbRvPreset.setBounds (1005, 588, 115, 22);
-sldRvDecay.setBounds (895, by, 40, 40); sldRvDamp.setBounds (942, by, 40, 40);
-sldRvPre.setBounds (989, by, 40, 40); sldRvDuck.setBounds (1036, by, 40, 40); sldRvSend.setBounds (1150, by, 46, 46);
-}
-void VoxAIAudioProcessorEditor::mouseDown (const juce::MouseEvent& e)
-{
-auto blobs = processor.pitch.getBlobs();
-if (blobs.empty() || ! pitchArea.contains (e.position)) return;
-auto roll = pitchArea.withTrimmedLeft (46.0f).withTrimmedBottom (34.0f);
-double minPpq = blobs.front().start, maxPpq = juce::jmax (minPpq + 4.0, blobs.back().end);
-float rowH = roll.getHeight() / 31.0f;
-for (size_t i = 0; i < blobs.size(); ++i)
-{
-float x1 = juce::jmap ((float) blobs[i].start, (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
-float x2 = juce::jmap ((float) blobs[i].end,   (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
-float y = roll.getBottom() -  (blobs[i].target - 45.0f + 0.5f) * rowH;
-if (juce::Rectangle (x1 - 4.0f, y - rowH, juce::jmax (12.0f, x2 - x1 + 8.0f), rowH * 2.0f).contains (e.position))
-{ draggedBlob = (int) i; dragStartPitch = blobs[i].target; break; }
-}
-}
-void VoxAIAudioProcessorEditor::mouseDrag (const juce::MouseEvent& e)
-{
-if (draggedBlob >= 0) { processor.pitch.setManualNote (draggedBlob, dragStartPitch - e.getDistanceFromDragStartY() / 6.0f); repaint(); }
-}
-'''
 def placeholder_png(path, w, h, rgb):
     if os.path.exists(path):
         return
