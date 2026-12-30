@@ -452,9 +452,9 @@ juce::Label mixLbl, trimLbl, tuneLbl, formantLbl, driveLbl, hpfLbl, lowLbl, airL
 using SliderAtt = juce::AudioProcessorValueTreeState::SliderAttachment;
 using ButtonAtt = juce::AudioProcessorValueTreeState::ButtonAttachment;
 using ComboAtt  = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
-std::unique_ptr bypassAtt, autoGainAtt, sidechainAtt, aiListenAtt, minorAtt;
-std::unique_ptr osAtt, styleAtt, keyAtt;
-std::unique_ptr mixAtt, trimAtt, tuneAtt, formantAtt, driveAtt, hpfAtt, lowAtt, airAtt, deEssAtt, compPeakAtt, compGainAtt;
+std::unique_ptr<ButtonAtt> bypassAtt, autoGainAtt, sidechainAtt, aiListenAtt, minorAtt;
+    std::unique_ptr<ComboAtt> osAtt, styleAtt, keyAtt;
+    std::unique_ptr<SliderAtt> mixAtt, trimAtt, tuneAtt, formantAtt, driveAtt, hpfAtt, lowAtt, airAtt, deEssAtt, compPeakAtt, compGainAtt;
 float animVuIn = 0.0f, animVuOut = 0.0f, animGr = 0.0f;
 JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VoxAIAudioProcessorEditor)
 };
