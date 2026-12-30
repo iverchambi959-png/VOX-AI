@@ -312,28 +312,28 @@ Thread ("VOX-AI"), apvts (*this, nullptr, "PARAMETERS", createParameterLayout())
 VoxAIAudioProcessor::~VoxAIAudioProcessor() { stopThread (1000); }
 juce::AudioProcessorValueTreeState::ParameterLayout VoxAIAudioProcessor::createParameterLayout()
 {
-std::vector<std::unique_ptrjuce::RangedAudioParameter> p;
-p.push_back (std::make_uniquejuce::AudioParameterBool  ("bypass",    "Bypass",     false));
-p.push_back (std::make_uniquejuce::AudioParameterChoice("osMode",    "Oversample", juce::StringArray { "2x", "4x", "8x", "16x" }, 0));
-p.push_back (std::make_uniquejuce::AudioParameterFloat ("mix",       "Wet/Dry",    0.0f, 100.0f, 100.0f));
-p.push_back (std::make_uniquejuce::AudioParameterBool  ("autoGain",  "Auto Gain",  true));
-p.push_back (std::make_uniquejuce::AudioParameterFloat ("outTrim",   "Output",    -24.0f, 24.0f, 0.0f));
-p.push_back (std::make_uniquejuce::AudioParameterBool  ("scEnable",  "Sidechain",  false));
-p.push_back (std::make_uniquejuce::AudioParameterFloat ("scDuck",    "SC Duck",    0.0f, 100.0f, 35.0f));
-p.push_back (std::make_uniquejuce::AudioParameterBool  ("aiListen",  "AI Listen",  false));
-p.push_back (std::make_uniquejuce::AudioParameterChoice("aiStyle",   "AI Style",   juce::StringArray { "Pop Modern", "Trap / Urban", "R&B Warm", "Rock Grit" }, 0));
-p.push_back (std::make_uniquejuce::AudioParameterFloat ("tuneCenter","Tune Speed", 0.0f, 100.0f, 65.0f));
-p.push_back (std::make_uniquejuce::AudioParameterFloat ("formant",   "Formant",   -12.0f, 12.0f, 0.0f));
-p.push_back (std::make_uniquejuce::AudioParameterChoice("scaleRoot", "Key",        juce::StringArray { "C","C#","D","D#","E","F","F#","G","G#","A","A#","B" }, 0));
-p.push_back (std::make_uniquejuce::AudioParameterBool  ("scaleMinor","Minor",      true));
-p.push_back (std::make_uniquejuce::AudioParameterFloat ("preDrive",  "Pre Drive",  0.0f, 100.0f, 25.0f));
-p.push_back (std::make_uniquejuce::AudioParameterFloat ("hpfFreq",   "HPF",        20.0f, 250.0f, 80.0f));
-p.push_back (std::make_uniquejuce::AudioParameterFloat ("lowGain",   "Low Warmth",-12.0f, 12.0f, 1.5f));
-p.push_back (std::make_uniquejuce::AudioParameterFloat ("airGain",   "Air 12k",   -12.0f, 12.0f, 3.0f));
-p.push_back (std::make_uniquejuce::AudioParameterFloat ("deEss",     "De-Esser",   0.0f, 100.0f, 30.0f));
-p.push_back (std::make_uniquejuce::AudioParameterFloat ("compPeak",  "Comp Peak",  0.0f, 100.0f, 45.0f));
-p.push_back (std::make_uniquejuce::AudioParameterFloat ("compGain",  "Comp Gain",  0.0f, 24.0f, 4.0f));
-return { p.begin(), p.end() };
+std::vector<std::unique_ptr<juce::RangedAudioParameter>> p;
+    p.push_back (std::make_unique<juce::AudioParameterBool>  ("bypass",    "Bypass",     false));
+    p.push_back (std::make_unique<juce::AudioParameterChoice>("osMode",    "Oversample", juce::StringArray { "2x", "4x", "8x", "16x" }, 0));
+    p.push_back (std::make_unique<juce::AudioParameterFloat> ("mix",       "Wet/Dry",    0.0f, 100.0f, 100.0f));
+    p.push_back (std::make_unique<juce::AudioParameterBool>  ("autoGain",  "Auto Gain",  true));
+    p.push_back (std::make_unique<juce::AudioParameterFloat> ("outTrim",   "Output",    -24.0f, 24.0f, 0.0f));
+    p.push_back (std::make_unique<juce::AudioParameterBool>  ("scEnable",  "Sidechain",  false));
+    p.push_back (std::make_unique<juce::AudioParameterFloat> ("scDuck",    "SC Duck",    0.0f, 100.0f, 35.0f));
+    p.push_back (std::make_unique<juce::AudioParameterBool>  ("aiListen",  "AI Listen",  false));
+    p.push_back (std::make_unique<juce::AudioParameterChoice>("aiStyle",   "AI Style",   juce::StringArray { "Pop Modern", "Trap / Urban", "R&B Warm", "Rock Grit" }, 0));
+    p.push_back (std::make_unique<juce::AudioParameterFloat> ("tuneCenter","Tune Speed", 0.0f, 100.0f, 65.0f));
+    p.push_back (std::make_unique<juce::AudioParameterFloat> ("formant",   "Formant",   -12.0f, 12.0f, 0.0f));
+    p.push_back (std::make_unique<juce::AudioParameterChoice>("scaleRoot", "Key",        juce::StringArray { "C","C#","D","D#","E","F","F#","G","G#","A","A#","B" }, 0));
+    p.push_back (std::make_unique<juce::AudioParameterBool>  ("scaleMinor","Minor",      true));
+    p.push_back (std::make_unique<juce::AudioParameterFloat> ("preDrive",  "Pre Drive",  0.0f, 100.0f, 25.0f));
+    p.push_back (std::make_unique<juce::AudioParameterFloat> ("hpfFreq",   "HPF",        20.0f, 250.0f, 80.0f));
+    p.push_back (std::make_unique<juce::AudioParameterFloat> ("lowGain",   "Low Warmth",-12.0f, 12.0f, 1.5f));
+    p.push_back (std::make_unique<juce::AudioParameterFloat> ("airGain",   "Air 12k",   -12.0f, 12.0f, 3.0f));
+    p.push_back (std::make_unique<juce::AudioParameterFloat> ("deEss",     "De-Esser",   0.0f, 100.0f, 30.0f));
+    p.push_back (std::make_unique<juce::AudioParameterFloat> ("compPeak",  "Comp Peak",  0.0f, 100.0f, 45.0f));
+    p.push_back (std::make_unique<juce::AudioParameterFloat> ("compGain",  "Comp Gain",  0.0f, 24.0f, 4.0f));
+    return { p.begin(), p.end() };
 }
 juce::AudioProcessorParameter* VoxAIAudioProcessor::getBypassParameter() const { return apvts.getParameter ("bypass"); }
 bool VoxAIAudioProcessor::isBusesLayoutSupported (const BusesLayout& l) const { return l.getMainOutputChannelSet() == juce::AudioChannelSet::stereo() && l.getMainInputChannelSet() == juce::AudioChannelSet::stereo(); }
