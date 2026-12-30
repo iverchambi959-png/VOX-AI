@@ -589,97 +589,146 @@ juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new VoxAIAudio
 FILES["Source/PluginEditor.h"] = r'''#pragma once
 #include "PluginProcessor.h"
 #include "BinaryData.h"
-class ImageKnobLNF : public juce::LookAndFeel_V4
+
+
+class StudioKnobLNF : public juce::LookAndFeel_V4
 {
 public:
-ImageKnobLNF()
-{
-knobImg = juce::ImageCache::getFromMemory (BinaryData::knob_cyan_png, BinaryData::knob_cyan_pngSize);
-}
-void drawRotarySlider (juce::Graphics& g, int x, int y, int width, int height, float sliderPos, float rotaryStartAngle, float rotaryEndAngle, juce::Slider&) override
-{
-float sz = (float) juce::jmin (width, height);
-float cx = (float) x + width * 0.5f, cy = (float) y + height * 0.5f;
-float angle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
-if (knobImg.isValid())
-{
-float scale = sz / (float) knobImg.getWidth();
-auto tf = juce::AffineTransform::translation (-knobImg.getWidth() * 0.5f, -knobImg.getHeight() * 0.5f)
-.scaled (scale)
-.rotated (angle)
-.translated (cx, cy);
-g.drawImageTransformed (knobImg, tf, false);
-}
-}
-private:
-juce::Image knobImg;
+    void drawRotarySlider (juce::Graphics& g, int x, int y, int width, int height, float sliderPos, float rotaryStartAngle, float rotaryEndAngle, juce::Slider& s) override
+    {
+        float r = (float) juce::jmin (width, height) * 0.5f - 2.0f;
+        float cx = (float) x + width * 0.5f, cy = (float) y + height * 0.5f;
+        float angle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
+        juce::Colour accent = s.findColour (juce::Slider::rotarySliderFillColourId);
+
+
+        g.setColour (juce::Colours::black.withAlpha (0.78f));
+        g.fillEllipse (cx - r + 1.5f, cy - r + 2.5f, r * 2.0f, r * 2.0f);
+
+
+        juce::ColourGradient body (juce::Colour (0xff636e7e), cx - r * 0.55f, cy - r * 0.55f, juce::Colour (0xff171b22), cx + r * 0.75f, cy + r * 0.75f, true);
+        g.setGradientFill (body);
+        g.fillEllipse (cx - r, cy - r, r * 2.0f, r * 2.0f);
+
+
+        float innerR = r * 0.74f;
+        juce::ColourGradient cap (juce::Colour (0xff3c4452), cx - innerR * 0.4f, cy - innerR * 0.4f, juce::Colour (0xff1e232c), cx + innerR * 0.6f, cy + innerR * 0.6f, true);
+        g.setGradientFill (cap);
+        g.fillEllipse (cx - innerR, cy - innerR, innerR * 2.0f, innerR * 2.0f);
+        g.setColour (juce::Colour (0x66ffffff));
+        g.drawEllipse (cx - innerR, cy - innerR, innerR * 2.0f, innerR * 2.0f, 0.8f);
+
+
+        juce::Path arc;
+        arc.addCentredArc (cx, cy, r + 1.1f, r + 1.1f, 0.0f, rotaryStartAngle, angle, true);
+        g.setColour (accent.withAlpha (0.92f));
+        g.strokePath (arc, juce::PathStrokeType (1.8f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+
+
+        juce::Path ptr;
+        ptr.addRoundedRectangle (-1.2f, -r + 2.0f, 2.4f, r * 0.62f, 1.1f);
+        ptr.applyTransform (juce::AffineTransform::rotation (angle).translated (cx, cy));
+        g.setColour (accent);
+        g.fillPath (ptr);
+    }
 };
+
+
 class VoxAIAudioProcessorEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
-explicit VoxAIAudioProcessorEditor (VoxAIAudioProcessor&);
-~VoxAIAudioProcessorEditor() override;
-void paint (juce::Graphics&) override;
-void resized() override;
+    explicit VoxAIAudioProcessorEditor (VoxAIAudioProcessor&);
+    ~VoxAIAudioProcessorEditor() override;
+    void paint (juce::Graphics&) override;
+    void resized() override;
 private:
-void timerCallback() override;
-void initKnob (juce::Slider& s);
-VoxAIAudioProcessor& processorRef;
-ImageKnobLNF lnf;
-juce::Image chassisImg;
-juce::TextButton aiListenBtn { "" }, autoGainBtn { "" }, autoSnapBtn { "" }, bypassBtn { "" }, sidechainBtn { "" };
-juce::ComboBox styleBox, osBox;
-juce::Slider aiIntKnob, outTrimKnob;
-juce::Slider tuneCenterKnob, tuneDriftKnob, formantKnob;
-juce::Slider gateThreshKnob, gateRedKnob, inGainKnob, hpfKnob, driveKnob, soothKnob, fetAtkKnob, fetRelKnob, optoPeakKnob, optoGainKnob, deEssKnob, airKnob;
-juce::Slider parSendKnob, chorusKnob, delayTimeKnob, delayFbKnob, delayMixKnob, revSizeKnob, revDampKnob, revMixKnob, mixKnob;
-using SliderAtt = juce::AudioProcessorValueTreeState::SliderAttachment;
-using ButtonAtt = juce::AudioProcessorValueTreeState::ButtonAttachment;
-using ComboAtt  = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
-std::unique_ptr<ButtonAtt> aiListenAtt, autoGainAtt, autoSnapAtt, bypassAtt, sidechainAtt;
+    void timerCallback() override;
+    void initKnob (juce::Slider& s, juce::Colour c = juce::Colour (0xff00e5ff));
+
+
+    VoxAIAudioProcessor& processorRef;
+    StudioKnobLNF lnf;
+    juce::Image chassisImg;
+
+
+    juce::TextButton aiListenBtn { "" }, autoGainBtn { "" }, autoSnapBtn { "" }, bypassBtn { "" }, sidechainBtn { "" };
+    juce::ComboBox styleBox, osBox;
+
+
+    juce::Slider aiIntKnob, outTrimKnob;
+    juce::Slider tuneCenterKnob, tuneDriftKnob, formantKnob;
+    juce::Slider gateThreshKnob, gateRedKnob, inGainKnob, hpfKnob, driveKnob, soothKnob, fetAtkKnob, fetRelKnob, optoPeakKnob, optoGainKnob, deEssKnob, airKnob;
+    juce::Slider parSendKnob, chorusKnob, delayTimeKnob, delayFbKnob, delayMixKnob, revSizeKnob, revDampKnob, revMixKnob, mixKnob;
+
+
+    using SliderAtt = juce::AudioProcessorValueTreeState::SliderAttachment;
+    using ButtonAtt = juce::AudioProcessorValueTreeState::ButtonAttachment;
+    using ComboAtt  = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
+
+
+    std::unique_ptr<ButtonAtt> aiListenAtt, autoGainAtt, autoSnapAtt, bypassAtt, sidechainAtt;
     std::unique_ptr<ComboAtt> styleAtt, osAtt;
     std::unique_ptr<SliderAtt> aiIntAtt, outTrimAtt, tuneCenterAtt, tuneDriftAtt, formantAtt;
     std::unique_ptr<SliderAtt> gateThreshAtt, gateRedAtt, inGainAtt, hpfAtt, driveAtt, soothAtt, fetAtkAtt, fetRelAtt, optoPeakAtt, optoGainAtt, deEssAtt, airAtt;
     std::unique_ptr<SliderAtt> parSendAtt, chorusAtt, delayTimeAtt, delayFbAtt, delayMixAtt, revSizeAtt, revDampAtt, revMixAtt, mixAtt;
-float animVuIn = 0.0f, animVuOut = 0.0f, animGr = 0.0f, radarAngle = 0.0f;
-JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VoxAIAudioProcessorEditor)
+
+
+    float animVuIn = 0.0f, animVuOut = 0.0f, animGr = 0.0f, radarAngle = 0.0f;
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VoxAIAudioProcessorEditor)
 };
-'''
-FILES["Source/PluginEditor.cpp"] = r'''#include "PluginEditor.h"
+
+
+'''FILES["Source/PluginEditor.cpp"] = r'''#include "PluginEditor.h"
+
+
 VoxAIAudioProcessorEditor::VoxAIAudioProcessorEditor (VoxAIAudioProcessor& p) : AudioProcessorEditor (&p), processorRef (p)
 {
-setLookAndFeel (&lnf);
-chassisImg = juce::ImageCache::getFromMemory (BinaryData::chassis_png, BinaryData::chassis_pngSize);
-auto setupOverlayBtn = [this](juce::TextButton& b)
-{
-b.setClickingTogglesState (true);
-b.setColour (juce::TextButton::buttonColourId, juce::Colours::transparentBlack);
-b.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0x3300e5ff));
-addAndMakeVisible (b);
-};
-setupOverlayBtn (aiListenBtn); setupOverlayBtn (autoGainBtn); setupOverlayBtn (autoSnapBtn); setupOverlayBtn (bypassBtn); setupOverlayBtn (sidechainBtn);
-styleBox.addItemList ({ "POP / MODERN", "URBAN / TRAP", "PODCAST / VOICE" }, 1);
-styleBox.setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xaa0f1722));
-styleBox.setColour (juce::ComboBox::textColourId, juce::Colour (0xff00e5ff));
-styleBox.onChange = [this] { processorRef.applyStylePreset (styleBox.getSelectedId() - 1); };
-addAndMakeVisible (styleBox);
-osBox.addItemList ({ "2x", "4x", "8x", "16x" }, 1);
-osBox.setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xcc141922));
-addAndMakeVisible (osBox);
-initKnob (aiIntKnob); initKnob (outTrimKnob);
-initKnob (tuneCenterKnob); initKnob (tuneDriftKnob); initKnob (formantKnob);
-initKnob (gateThreshKnob); initKnob (gateRedKnob); initKnob (inGainKnob); initKnob (hpfKnob); initKnob (driveKnob);
-initKnob (soothKnob); initKnob (fetAtkKnob); initKnob (fetRelKnob); initKnob (optoPeakKnob); initKnob (optoGainKnob);
-initKnob (deEssKnob); initKnob (airKnob);
-initKnob (parSendKnob); initKnob (chorusKnob); initKnob (delayTimeKnob); initKnob (delayFbKnob); initKnob (delayMixKnob);
-initKnob (revSizeKnob); initKnob (revDampKnob); initKnob (revMixKnob); initKnob (mixKnob);
-aiListenAtt = std::make_unique<ButtonAtt> (processorRef.apvts, "aiListen", aiListenBtn);
+    setLookAndFeel (&lnf);
+    chassisImg = juce::ImageCache::getFromMemory (BinaryData::chassis_png, BinaryData::chassis_pngSize);
+
+
+    auto setupOverlayBtn = [this](juce::TextButton& b)
+    {
+        b.setClickingTogglesState (true);
+        b.setColour (juce::TextButton::buttonColourId, juce::Colours::transparentBlack);
+        b.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0x4400e5ff));
+        addAndMakeVisible (b);
+    };
+    setupOverlayBtn (aiListenBtn); setupOverlayBtn (autoGainBtn); setupOverlayBtn (autoSnapBtn); setupOverlayBtn (bypassBtn); setupOverlayBtn (sidechainBtn);
+
+
+    styleBox.addItemList ({ "POP / MODERN", "URBAN / TRAP", "PODCAST / VOICE" }, 1);
+    styleBox.setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xee0d141f));
+    styleBox.setColour (juce::ComboBox::textColourId, juce::Colour (0xff00e5ff));
+    styleBox.setColour (juce::ComboBox::outlineColourId, juce::Colour (0x8800e5ff));
+    styleBox.onChange = [this] { processorRef.applyStylePreset (styleBox.getSelectedId() - 1); };
+    addAndMakeVisible (styleBox);
+
+
+    osBox.addItemList ({ "2x", "4x", "8x", "16x" }, 1);
+    osBox.setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xee141922));
+    osBox.setColour (juce::ComboBox::textColourId, juce::Colours::white);
+    addAndMakeVisible (osBox);
+
+
+    juce::Colour cCyan (0xff00e5ff), cAmber (0xffffa62b), cSilver (0xffd8e2f0);
+    initKnob (aiIntKnob, cCyan); initKnob (outTrimKnob, cCyan);
+    initKnob (tuneCenterKnob, cCyan); initKnob (tuneDriftKnob, cCyan); initKnob (formantKnob, cCyan);
+    initKnob (gateThreshKnob, cSilver); initKnob (gateRedKnob, cSilver); initKnob (inGainKnob, cSilver); initKnob (hpfKnob, cSilver); initKnob (driveKnob, cAmber);
+    initKnob (soothKnob, cCyan); initKnob (fetAtkKnob, cSilver); initKnob (fetRelKnob, cSilver); initKnob (optoPeakKnob, cAmber); initKnob (optoGainKnob, cAmber);
+    initKnob (deEssKnob, cCyan); initKnob (airKnob, cCyan);
+    initKnob (parSendKnob, cAmber); initKnob (chorusKnob, cCyan); initKnob (delayTimeKnob, cSilver); initKnob (delayFbKnob, cSilver); initKnob (delayMixKnob, cCyan);
+    initKnob (revSizeKnob, cSilver); initKnob (revDampKnob, cSilver); initKnob (revMixKnob, cCyan); initKnob (mixKnob, cCyan);
+
+
+    aiListenAtt = std::make_unique<ButtonAtt> (processorRef.apvts, "aiListen", aiListenBtn);
     autoGainAtt = std::make_unique<ButtonAtt> (processorRef.apvts, "autoGain", autoGainBtn);
     autoSnapAtt = std::make_unique<ButtonAtt> (processorRef.apvts, "autoSnap", autoSnapBtn);
     bypassAtt   = std::make_unique<ButtonAtt> (processorRef.apvts, "bypass", bypassBtn);
     sidechainAtt= std::make_unique<ButtonAtt> (processorRef.apvts, "scEnable", sidechainBtn);
     styleAtt    = std::make_unique<ComboAtt>  (processorRef.apvts, "aiStyle", styleBox);
     osAtt       = std::make_unique<ComboAtt>  (processorRef.apvts, "osMode", osBox);
+
 
     aiIntAtt      = std::make_unique<SliderAtt> (processorRef.apvts, "aiInt", aiIntKnob);
     outTrimAtt    = std::make_unique<SliderAtt> (processorRef.apvts, "outTrim", outTrimKnob);
@@ -707,16 +756,24 @@ aiListenAtt = std::make_unique<ButtonAtt> (processorRef.apvts, "aiListen", aiLis
     revDampAtt    = std::make_unique<SliderAtt> (processorRef.apvts, "revDamp", revDampKnob);
     revMixAtt     = std::make_unique<SliderAtt> (processorRef.apvts, "revMix", revMixKnob);
     mixAtt        = std::make_unique<SliderAtt> (processorRef.apvts, "mix", mixKnob);
-  setSize (1120, 630);  
-startTimerHz (30);
+
+
+    setSize (1120, 630);
+    startTimerHz (30);
 }
+
+
 VoxAIAudioProcessorEditor::~VoxAIAudioProcessorEditor() { setLookAndFeel (nullptr); }
-void VoxAIAudioProcessorEditor::initKnob (juce::Slider& s)
+void VoxAIAudioProcessorEditor::initKnob (juce::Slider& s, juce::Colour c)
 {
-s.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
-s.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
-addAndMakeVisible (s);
+    s.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
+    s.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+    s.setColour (juce::Slider::rotarySliderFillColourId, c);
+    addAndMakeVisible (s);
 }
+
+
+
 void VoxAIAudioProcessorEditor::timerCallback()
 {
 animVuIn  = 0.72f * animVuIn  + 0.28f * processorRef.vuIn;
@@ -731,74 +788,86 @@ if (chassisImg.isValid())
 g.drawImage (chassisImg, getLocalBounds().toFloat());
 else
 g.fillAll (juce::Colour (0xff141820));
-// 1. Luces LED azules y ambar indicando paso de audio en cada modulo
+juce::Colour cBlue (0xff00e5ff), cAmber (0xffffa62b);
+// 1. Luces LED vivas en cada modulo
 auto drawLed = [&](float x, float y, float level, juce::Colour col)
 {
-if (level <= 0.02f) return;
-float a = juce::jlimit (0.15f, 1.0f, level);
-g.setColour (col.withAlpha (a * 0.38f));
-g.fillEllipse (x - 8.0f, y - 8.0f, 16.0f, 16.0f);
+g.setColour (juce::Colour (0xff0b0f14));
+g.fillEllipse (x - 4.5f, y - 4.5f, 9.0f, 9.0f);
+if (level > 0.02f)
+{
+float a = juce::jlimit (0.30f, 1.0f, level);
+g.setColour (col.withAlpha (a * 0.45f));
+g.fillEllipse (x - 8.5f, y - 8.5f, 17.0f, 17.0f);
 g.setColour (col.withAlpha (a));
 g.fillEllipse (x - 3.5f, y - 3.5f, 7.0f, 7.0f);
+}
 };
-juce::Colour cBlue (0xff00e5ff), cAmber (0xffffa62b);
-drawLed (285, 344, processorRef.ledGate,   cBlue);
-drawLed (384, 344, processorRef.ledPreamp, cBlue);
-drawLed (521, 344, processorRef.ledSooth,  cBlue);
-drawLed (665, 344, processorRef.ledComp,   cBlue);
-drawLed (768, 344, processorRef.ledComp,   cBlue);
-drawLed (902, 344, processorRef.ledDeEss,  cBlue);
-// Luces de buses paralelos inferiores
-drawLed (236, 514, processorRef.ledParComp, cAmber);
-drawLed (492, 514, processorRef.ledChorus,  cBlue);
-drawLed (735, 514, processorRef.ledDelay,   cBlue);
-drawLed (965, 514, processorRef.ledReverb,  cBlue);
-// 2. Pua / Aguja en tiempo real del Optical Comp
-float needleCx = 852.0f, needleCy = 398.0f;
-float needleAng = juce::jmap (juce::jlimit (0.0f, 1.0f, animGr * 2.2f), 0.0f, 1.0f, -0.55f, 0.55f);
-float nx = needleCx + std::sin (needleAng) * 24.0f;
-float ny = needleCy - std::cos (needleAng) * 24.0f;
+drawLed (274, 326, processorRef.ledGate,    cBlue);
+drawLed (372, 326, processorRef.ledPreamp,  cBlue);
+drawLed (492, 326, processorRef.ledSooth,   cBlue);
+drawLed (612, 326, processorRef.ledComp,    cBlue);
+drawLed (712, 326, processorRef.ledComp,    cBlue);
+drawLed (846, 326, processorRef.ledDeEss,   cBlue);
+drawLed (220, 482, processorRef.ledParComp, cAmber);
+drawLed (454, 482, processorRef.ledChorus,  cBlue);
+drawLed (696, 482, processorRef.ledDelay,   cBlue);
+drawLed (932, 482, processorRef.ledReverb,  cBlue);
+// 2. Puas / Agujas analogicas en tiempo real (FET Comp + Optical Comp)
+auto drawMeterNeedle = [&](float x, float y, float w, float h, float val)
+{
+g.setColour (juce::Colour (0xffe8e2d0));
+g.fillRoundedRectangle (x, y, w, h, 3.0f);
+g.setColour (juce::Colour (0xff2b303a));
+g.drawRoundedRectangle (x, y, w, h, 3.0f, 1.0f);
+float cx = x + w * 0.5f, cy = y + h + 3.0f;
+float ang = juce::jmap (juce::jlimit (0.0f, 1.0f, val), 0.0f, 1.0f, -0.52f, 0.52f);
 g.setColour (juce::Colour (0xffd90429));
-g.drawLine (needleCx, needleCy, nx, ny, 2.0f);
+g.drawLine (cx, cy - 2.0f, cx + std::sin (ang) * (h * 0.85f), cy - std::cos (ang) * (h * 0.85f), 1.8f);
+};
+drawMeterNeedle (636, 344, 44, 21, animGr * 2.4f);
+drawMeterNeedle (774, 344, 46, 21, animGr * 2.8f);
 // 3. Medidores LED superiores (IN / GR / OUT)
 auto drawLedBar = [&](float x, float y, float w, float val, juce::Colour col)
 {
-int segs = 18;
+g.setColour (juce::Colour (0xff0a0d12));
+g.fillRect (x, y, w, 6.0f);
+int segs = 20;
 int active = juce::roundToInt (juce::jlimit (0.0f, 1.0f, val) * segs);
 for (int i = 0; i < segs; ++i)
 {
-g.setColour (i < active ? col : juce::Colour (0x22ffffff));
-g.fillRect (x + i * (w / segs), y, (w / segs) - 1.5f, 5.0f);
+g.setColour (i < active ? col : juce::Colour (0x1fffffff));
+g.fillRect (x + i * (w / segs), y, (w / segs) - 1.5f, 6.0f);
 }
 };
-drawLedBar (908, 86,  145, animVuIn,  cBlue);
-drawLedBar (908, 102, 145, animGr,    cAmber);
-drawLedBar (908, 118, 145, animVuOut, cBlue);
+drawLedBar (885, 80,  148, animVuIn,  cBlue);
+drawLedBar (885, 94,  148, animGr,    cAmber);
+drawLedBar (885, 108, 148, animVuOut, cBlue);
 // 4. Pantalla Spectral EQ en vivo
 juce::Path specPath;
 for (int i = 0; i < 64; ++i)
 {
-float sx = 46.0f + i * (212.0f / 63.0f);
-float sy = 456.0f - processorRef.specBands[(size_t) i] * 78.0f;
+float sx = 46.0f + i * (202.0f / 63.0f);
+float sy = 435.0f - processorRef.specBands[(size_t) i] * 70.0f;
 if (i == 0) specPath.startNewSubPath (sx, sy); else specPath.lineTo (sx, sy);
 }
-g.setColour (cBlue.withAlpha (0.85f));
+g.setColour (cBlue.withAlpha (0.90f));
 g.strokePath (specPath, juce::PathStrokeType (1.8f));
-// 5. Pitch Blob Editor en vivo
+// 5. Pitch Blob Editor (Melodyne) en vivo
 if (processorRef.pitch.isVoiced.load())
 {
 float midi = processorRef.pitch.currentTarget.load();
 float normY = juce::jlimit (0.0f, 1.0f, (midi - 48.0f) / 36.0f);
-float by = 285.0f - normY * 95.0f;
-g.setColour (cAmber.withAlpha (0.85f));
-g.fillRoundedRectangle (360.0f, by, 140.0f, 10.0f, 3.0f);
+float by = 268.0f - normY * 88.0f;
+g.setColour (cAmber.withAlpha (0.88f));
+g.fillRoundedRectangle (350.0f, by, 142.0f, 10.0f, 3.0f);
 g.setColour (juce::Colours::white);
-g.drawLine (360.0f, by + 5.0f, 500.0f, by + 5.0f, 1.2f);
+g.drawLine (350.0f, by + 5.0f, 492.0f, by + 5.0f, 1.2f);
 }
-// 6. Redondo giratorio animado cuando se presiona AI LISTEN ("ESCUCHANDO VOZ...")
+// 6. Redondo giratorio animado cuando se presiona AI LISTEN
 if (processorRef.getListenState() == 1)
 {
-g.setColour (juce::Colour (0xcc070b12));
+g.setColour (juce::Colour (0xd4070b12));
 g.fillAll();
 float cx = getWidth() * 0.5f, cy = getHeight() * 0.5f;
 for (int r = 0; r < 3; ++r)
@@ -807,53 +876,63 @@ float rad = 64.0f + r * 22.0f;
 juce::Path arc;
 float startA = radarAngle * (r % 2 == 0 ? 1.0f : -1.3f) + r * 1.1f;
 arc.addCentredArc (cx, cy, rad, rad, 0.0f, startA, startA + 3.8f, true);
-g.setColour (cBlue.withAlpha (0.85f - r * 0.22f));
-g.strokePath (arc, juce::PathStrokeType (3.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+g.setColour (cBlue.withAlpha (0.88f - r * 0.22f));
+g.strokePath (arc, juce::PathStrokeType (3.4f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 }
 int pct = juce::roundToInt (processorRef.getListenProgress() * 100.0f);
 g.setColour (juce::Colours::white);
 g.setFont (juce::FontOptions (20.0f, juce::Font::bold));
-g.drawText ("ESCUCHANDO VOZ...", (int) (cx - 160), (int) (cy - 22), 320, 26, juce::Justification::centred);
+g.drawText ("ESCUCHANDO VOZ...", (int) (cx - 170), (int) (cy - 22), 340, 26, juce::Justification::centred);in
 g.setColour (cBlue);
 g.setFont (juce::FontOptions (14.0f, juce::Font::bold));
-g.drawText ("ANALIZANDO CON IA  " + juce::String (pct) + "%", (int) (cx - 160), (int) (cy + 8), 320, 22, juce::Justification::centred);
+g.drawText ("ANALIZANDO CON IA  " + juce::String (pct) + "%", (int) (cx - 170), (int) (cy + 8), 340, 22, juce::Justification::centred);
 }
 }
 void VoxAIAudioProcessorEditor::resized()
 {
-aiListenBtn.setBounds  (92,  76, 152, 54);
-aiIntKnob.setBounds    (315, 62, 68, 68);
-styleBox.setBounds     (472, 74, 178, 56);
-outTrimKnob.setBounds  (718, 62, 68, 68);
-autoGainBtn.setBounds  (844, 76, 36, 34);
-tuneCenterKnob.setBounds (956, 198, 42, 42);
-tuneDriftKnob.setBounds  (1024,198, 42, 42);
-formantKnob.setBounds    (956, 248, 42, 42);
-autoSnapBtn.setBounds    (1024,248, 42, 42);
-gateThreshKnob.setBounds (294, 362, 42, 42);
-gateRedKnob.setBounds    (344, 362, 42, 42);
-inGainKnob.setBounds     (416, 362, 40, 40);
-hpfKnob.setBounds        (472, 362, 40, 40);
-driveKnob.setBounds      (416, 426, 40, 40);
-soothKnob.setBounds      (536, 362, 38, 38);
-fetAtkKnob.setBounds     (684, 362, 40, 40);
-fetRelKnob.setBounds     (684, 426, 40, 40);
-optoPeakKnob.setBounds   (788, 362, 42, 42);
-optoGainKnob.setBounds   (788, 426, 42, 42);
-deEssKnob.setBounds      (924, 362, 40, 40);
-airKnob.setBounds        (1036,426, 40, 40);
-parSendKnob.setBounds    (226, 536, 42, 42);
-chorusKnob.setBounds     (482, 536, 42, 42);
-delayTimeKnob.setBounds  (562, 536, 40, 40);
-delayFbKnob.setBounds    (606, 536, 40, 40);
-delayMixKnob.setBounds   (728, 536, 42, 42);
-revSizeKnob.setBounds    (810, 536, 40, 40);
-revDampKnob.setBounds    (866, 536, 40, 40);
-revMixKnob.setBounds     (978, 536, 42, 42);
-bypassBtn.setBounds      (44,  602, 68, 22);
-osBox.setBounds          (124, 602, 74, 22);
-mixKnob.setBounds        (278, 600, 26, 26);
-sidechainBtn.setBounds   (326, 602, 72, 22);
+// Cabecera centrada
+aiListenBtn.setBounds  (84,  69, 145, 50);
+aiIntKnob.setBounds    (294, 60, 60, 60);
+styleBox.setBounds     (442, 69, 168, 50);
+outTrimKnob.setBounds  (675, 60, 60, 60);
+autoGainBtn.setBounds  (812, 70, 32, 30);
+// Modulo Melodyne centrado
+tuneCenterKnob.setBounds (908, 188, 38, 38);
+tuneDriftKnob.setBounds  (972, 188, 38, 38);
+formantKnob.setBounds    (908, 234, 38, 38);
+autoSnapBtn.setBounds    (972, 234, 38, 38);
+// 1. Gate / De-Noise centrado
+gateThreshKnob.setBounds (272, 344, 36, 36);
+gateRedKnob.setBounds    (318, 344, 36, 36);
+// 2. Preamp Drive centrado
+inGainKnob.setBounds     (386, 344, 35, 35);
+hpfKnob.setBounds        (440, 344, 35, 35);
+driveKnob.setBounds      (386, 404, 35, 35);
+// 3. Reso-Soothe centrado
+soothKnob.setBounds      (504, 344, 35, 35);
+// 6. FET Comp centrado
+fetAtkKnob.setBounds     (642, 374, 35, 35);
+fetRelKnob.setBounds     (642, 412, 35, 35);
+// 6. Optical Comp centrado
+optoPeakKnob.setBounds   (740, 344, 36, 36);
+optoGainKnob.setBounds   (740, 404, 36, 36);
+// 7. Smart De-Esser + Air centrado
+deEssKnob.setBounds      (872, 344, 35, 35);
+airKnob.setBounds        (978, 404, 35, 35);
+// Buses Paralelos Inferiores centrados
+parSendKnob.setBounds    (208, 504, 36, 36);
+chorusKnob.setBounds     (444, 504, 36, 36);
+delayTimeKnob.setBounds  (524, 504, 35, 35);
+delayFbKnob.setBounds    (565, 504, 35, 35);
+delayMixKnob.setBounds   (684, 504, 36, 36);
+revSizeKnob.setBounds    (764, 504, 35, 35);
+revDampKnob.setBounds    (818, 504, 35, 35);
+revMixKnob.setBounds     (926, 504, 36, 36);
+// Barra inferior centrada
+bypassBtn.setBounds      (40,  568, 62, 22);
+osBox.setBounds          (116, 568, 70, 22);
+mixKnob.setBounds        (258, 566, 24, 24);
+sidechainBtn.setBounds   (304, 568, 66, 22);
 }
 '''
 def main():
@@ -865,3 +944,4 @@ def main():
         print("[OK]", path)
 
 main()
+
