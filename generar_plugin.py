@@ -677,8 +677,9 @@ private:
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (VoxAIAudioProcessorEditor)
 };
 
+'''
 
-'''FILES["Source/PluginEditor.cpp"] = r'''#include "PluginEditor.h"
+FILES["Source/PluginEditor.cpp"] = r'''#include "PluginEditor.h"
 
 
 VoxAIAudioProcessorEditor::VoxAIAudioProcessorEditor (VoxAIAudioProcessor& p) : AudioProcessorEditor (&p), processorRef (p)
