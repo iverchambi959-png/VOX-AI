@@ -435,7 +435,7 @@ pitch.process (mainIn, ps);
 double sr = getSampleRate();
 float hpfV = apvts.getRawParameterValue ("hpfFreq")->load(), lowV = apvts.getRawParameterValue ("lowGain")->load(), airV = apvts.getRawParameterValue ("airGain")->load(), deEss = apvts.getRawParameterValue ("deEss")->load() * 0.01f;
 for (int c = 0; c < 2; ++c) { hpf[c].set (juce::IIRCoefficients::makeHighPass (sr, hpfV)); lowShelf[c].set (juce::IIRCoefficients::makeLowShelf (sr, 180.0, 0.707, vox::dbToGain (lowV))); highShelf[c].set (juce::IIRCoefficients::makeHighShelf (sr, 11500.0, 0.707, vox::dbToGain (airV))); }
-juce::dsp::AudioBlock rawBlock (mainIn);
+juce::dsp::AudioBlock<float> rawBlock (mainIn);
 float inPower = vox::AutoGain::power (rawBlock);
 for (int i = 0; i < numSamples; ++i)
 {
@@ -481,7 +481,7 @@ float chMix = apvts.getRawParameterValue ("chorusMix")->load() * 0.01f;
 if (chMix > 0.005f)
 {
 chorus.setMix (chMix * 0.7f);
-juce::dsp::ProcessContextReplacing ctx (rawBlock);
+juce::dsp::ProcessContextReplacing<float> ctx (rawBlock);
 chorus.process (ctx);
 }
 // 2. Delay Estereo
@@ -506,7 +506,7 @@ rp.wetLevel = rMix * 0.55f;
 rp.dryLevel = 1.0f - (rMix * 0.15f);
 rp.width    = 0.92f;
 reverb.setParameters (rp);
-juce::dsp::ProcessContextReplacing rCtx (rawBlock);
+juce::dsp::ProcessContextReplacing<float> rCtx (rawBlock);
 reverb.process (rCtx);
 }
 // Sidechain Ducking
