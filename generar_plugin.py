@@ -2523,7 +2523,7 @@ VoxAIAudioProcessorEditor::VoxAIAudioProcessorEditor (VoxAIAudioProcessor& p)
     addKnob (sldEq3G, "eq3_gain", cyan); addKnob (sldEq4G, "eq4_gain", cyan);
 
     addToggle (btnResoOn, "reso_active", "SOOTHE ON", cyan);
-    addKnob (sldResoDepth, "reso_depth", cyan); addKnob (sldResoSharp, "reso_sharp", cyan);
+    addKnob (sldResoDepth, "reso_depth", cyan); addKnob (sldResoSharp, "reso_sharp", cyan);int by = 602
 cmbDlTime.setBounds (572, by + 8, 56, 24);
 sldDlFb.setBounds (635, by, 38, 38); sldDlTape.setBounds (678, by, 38, 38); sldDlFilter.setBounds (721, by, 38, 38);
 sldDlDuck.setBounds (764, by, 38, 38); sldDlSend.setBounds (810, by, 44, 44);
