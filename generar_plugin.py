@@ -416,7 +416,6 @@ void VoxAIAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
     int numSamples = buffer.getNumSamples();
     if (numSamples == 0) return;
     auto mainIn = getBusBuffer (buffer, true, 0), mainOut = getBusBuffer (buffer, false, 0);
-Usa el código con precaución.
 vuIn = mainIn.getMagnitude (0, 0, numSamples);
 if (apvts.getRawParameterValue ("bypass")->load() > 0.5f) { vuOut = vuIn; vuGr = 0.0f; return; }
 dry.makeCopyOf (mainIn, true);
