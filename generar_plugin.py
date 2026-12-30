@@ -2259,6 +2259,8 @@ private:
     juce::Slider sldDeThresh, sldDeFreq, sldAirGain, sldPcCrush, sldPcTone, sldPcSend, sldChRate, sldChDepth, sldChWidth, sldChSend;
     juce::Slider sldDlFb, sldDlTape, sldDlFilter, sldDlDuck, sldDlSend, sldRvDecay, sldRvDamp, sldRvPre, sldRvDuck, sldRvSend;
     juce::Slider sldPreIn, sldPreTone, sldFetOut, sldDeEssFreq, sldDeEssAmt, sldOptPeak, sldOptGain;
+    juce::ToggleButton btnAIListen;
+    juce::Slider sldAIIntensity, sldParThresh, sldParRatio, sldParAtt, sldParRel, sldParLevel, sldChMix;
     juce::ComboBox cmbStyle, cmbOversampling, cmbKeyRoot, cmbKeyScale, cmbPreType, cmbFetRatio, cmbOptoMode, cmbAirBand, cmbPcAtt, cmbChVoices, cmbDlTime, cmbRvPreset;
 
     float smoothIn = 0.0f, smoothOut = 0.0f, smoothFetGR = 0.0f, smoothOptoGR = 0.0f, dragStartPitch = 0.0f;
