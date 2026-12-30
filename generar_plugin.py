@@ -486,13 +486,13 @@ setupKnob (tuneKnob, tuneLbl, "TUNE SPEED"); setupKnob (formantKnob, formantLbl,
 setupKnob (driveKnob, driveLbl, "PRE DRIVE"); setupKnob (hpfKnob, hpfLbl, "HPF"); setupKnob (lowKnob, lowLbl, "WARMTH"); setupKnob (airKnob, airLbl, "AIR 12K"); setupKnob (deEssKnob, deEssLbl, "DE-ESSER");
 setupKnob (compPeakKnob, compPeakLbl, "PEAK RED"); setupKnob (compGainKnob, compGainLbl, "MAKEUP");
 setupKnob (mixKnob, mixLbl, "WET / DRY"); setupKnob (trimKnob, trimLbl, "OUTPUT");
-bypassAtt = std::make_unique (processorRef.apvts, "bypass", bypassBtn); autoGainAtt = std::make_unique (processorRef.apvts, "autoGain", autoGainBtn);
-sidechainAtt = std::make_unique (processorRef.apvts, "scEnable", sidechainBtn); aiListenAtt = std::make_unique (processorRef.apvts, "aiListen", aiListenBtn); minorAtt = std::make_unique (processorRef.apvts, "scaleMinor", minorBtn);
-osAtt = std::make_unique (processorRef.apvts, "osMode", osBox); styleAtt = std::make_unique (processorRef.apvts, "aiStyle", styleBox); keyAtt = std::make_unique (processorRef.apvts, "scaleRoot", keyBox);
-tuneAtt = std::make_unique (processorRef.apvts, "tuneCenter", tuneKnob); formantAtt = std::make_unique (processorRef.apvts, "formant", formantKnob);
-driveAtt = std::make_unique (processorRef.apvts, "preDrive", driveKnob); hpfAtt = std::make_unique (processorRef.apvts, "hpfFreq", hpfKnob); lowAtt = std::make_unique (processorRef.apvts, "lowGain", lowKnob); airAtt = std::make_unique (processorRef.apvts, "airGain", airKnob); deEssAtt = std::make_unique (processorRef.apvts, "deEss", deEssKnob);
-compPeakAtt = std::make_unique (processorRef.apvts, "compPeak", compPeakKnob); compGainAtt = std::make_unique (processorRef.apvts, "compGain", compGainKnob);
-mixAtt = std::make_unique (processorRef.apvts, "mix", mixKnob); trimAtt = std::make_unique (processorRef.apvts, "outTrim", trimKnob);
+bypassAtt = std::make_unique<ButtonAtt> (processorRef.apvts, "bypass", bypassBtn); autoGainAtt = std::make_unique<ButtonAtt> (processorRef.apvts, "autoGain", autoGainBtn);
+    sidechainAtt = std::make_unique<ButtonAtt> (processorRef.apvts, "scEnable", sidechainBtn); aiListenAtt = std::make_unique<ButtonAtt> (processorRef.apvts, "aiListen", aiListenBtn); minorAtt = std::make_unique<ButtonAtt> (processorRef.apvts, "scaleMinor", minorBtn);
+    osAtt = std::make_unique<ComboAtt> (processorRef.apvts, "osMode", osBox); styleAtt = std::make_unique<ComboAtt> (processorRef.apvts, "aiStyle", styleBox); keyAtt = std::make_unique<ComboAtt> (processorRef.apvts, "scaleRoot", keyBox);
+    tuneAtt = std::make_unique<SliderAtt> (processorRef.apvts, "tuneCenter", tuneKnob); formantAtt = std::make_unique<SliderAtt> (processorRef.apvts, "formant", formantKnob);
+    driveAtt = std::make_unique<SliderAtt> (processorRef.apvts, "preDrive", driveKnob); hpfAtt = std::make_unique<SliderAtt> (processorRef.apvts, "hpfFreq", hpfKnob); lowAtt = std::make_unique<SliderAtt> (processorRef.apvts, "lowGain", lowKnob); airAtt = std::make_unique<SliderAtt> (processorRef.apvts, "airGain", airKnob); deEssAtt = std::make_unique<SliderAtt> (processorRef.apvts, "deEss", deEssKnob);
+    compPeakAtt = std::make_unique<SliderAtt> (processorRef.apvts, "compPeak", compPeakKnob); compGainAtt = std::make_unique<SliderAtt> (processorRef.apvts, "compGain", compGainKnob);
+    mixAtt = std::make_unique<SliderAtt> (processorRef.apvts, "mix", mixKnob); trimAtt = std::make_unique<SliderAtt> (processorRef.apvts, "outTrim", trimKnob);
 setSize (920, 520); startTimerHz (30);
 }
 VoxAIAudioProcessorEditor::~VoxAIAudioProcessorEditor() { setLookAndFeel (nullptr); }
