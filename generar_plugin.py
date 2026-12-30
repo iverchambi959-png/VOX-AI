@@ -2425,8 +2425,6 @@ void VoxAIAudioProcessorEditor::addChoice (juce::ComboBox& c, const juce::String
 
 void VoxAIAudioProcessorEditor::timerCallback()
 {
-    float targetGr = juce::jmax (0.0f, (float) (*processor.apvts.getRawParameterValue ("opt_peak")) * 0.12f);
-    smoothOptGR += (targetGr - smoothOptGR) * 0.25f;
     repaint();
 }
 
@@ -2439,64 +2437,41 @@ void VoxAIAudioProcessorEditor::paint (juce::Graphics& g)
     else
         g.fillAll (juce::Colour (0xff0b0f17));
 
-    drawMelodyEditor (g, pitchArea);
-    drawSpectralEQ (g, eqArea);
-    drawVUMeter (g, { 775.0f, 365.0f, 76.0f, 48.0f }, -smoothOptGR, "GR");
-}
-
-void VoxAIAudioProcessorEditor::drawVUMeter (juce::Graphics& g, juce::Rectangle<float> area, float grDb, const juce::String& label)
-{
-    g.setColour (juce::Colour (0xdd181410));
-    g.fillRoundedRectangle (area, 4.0f);
-    g.setColour (juce::Colour (0xffffb800).withAlpha (0.5f));
-    g.drawRoundedRectangle (area, 4.0f, 1.0f);
-
-    float norm = juce::jlimit (0.0f, 1.0f, 1.0f + grDb / 20.0f);
-    float angle = juce::jmap (norm, 0.0f, 1.0f, -0.65f, 0.65f);
-    auto pivot = juce::Point<float> (area.getCentreX(), area.getBottom() + 6.0f);
-    float len = area.getHeight() * 0.88f;
-    auto tip = pivot.translated (std::sin (angle) * len, -std::cos (angle) * len);
-
-    g.setColour (juce::Colour (0xffff3b30));
-    g.drawLine (pivot.x, pivot.y, tip.x, tip.y, 2.0f);
-    g.setColour (juce::Colour (0xffe8d5b7));
-    g.setFont (9.0f);
-    g.drawText (label, area.withHeight (14.0f), juce::Justification::centred);
-}
-
-void VoxAIAudioProcessorEditor::drawMelodyEditor (juce::Graphics& g, juce::Rectangle<float> area)
-{
+    // --- 1. ANALIZADOR ESPECTRAL ---
     g.setColour (juce::Colour (0xaa0d1320));
-    g.fillRoundedRectangle (area, 6.0f);
-    auto blobs = processor.pitch.getBlobs();
-    if (blobs.empty()) return;
-    double minPpq = blobs.front().start, maxPpq = juce::jmax (minPpq + 4.0, blobs.back().end);
-    float rowH = area.getHeight() / 36.0f;
-    for (size_t i = 0; i < blobs.size(); ++i)
-    {
-        float x1 = juce::jmap ((float) blobs[i].start, (float) minPpq, (float) maxPpq, area.getX() + 4.0f, area.getRight() - 4.0f);
-        float x2 = juce::jmap ((float) blobs[i].end, (float) minPpq, (float) maxPpq, area.getX() + 4.0f, area.getRight() - 4.0f);
-        float y = area.getBottom() - (blobs[i].target - 45.0f + 0.5f) * rowH;
-        g.setColour ((int) i == draggedBlob ? juce::Colour (0xffffb800) : juce::Colour (0xff00d4ff));
-        g.fillRoundedRectangle (x1, y - rowH * 0.45f, juce::jmax (6.0f, x2 - x1), rowH * 0.9f, 3.0f);
-    }
-}
-
-void VoxAIAudioProcessorEditor::drawSpectralEQ (juce::Graphics& g, juce::Rectangle<float> area)
-{
-    g.setColour (juce::Colour (0xaa0d1320));
-    g.fillRoundedRectangle (area, 6.0f);
+    g.fillRoundedRectangle (eqArea, 6.0f);
     juce::Path p;
     float timePhase = (float) juce::Time::getMillisecondCounterHiRes() * 0.004f;
     for (int i = 0; i < 64; ++i)
     {
-        float x = juce::jmap ((float) i, 0.0f, 63.0f, area.getX() + 4.0f, area.getRight() - 4.0f);
+        float x = juce::jmap ((float) i, 0.0f, 63.0f, eqArea.getX() + 4.0f, eqArea.getRight() - 4.0f);
         float wave = std::sin (i * 0.25f + timePhase) * 8.0f + std::cos (i * 0.12f - timePhase * 0.7f) * 6.0f;
-        float y = area.getCentreY() + wave;
+        float y = eqArea.getCentreY() + wave;
         if (i == 0) p.startNewSubPath (x, y); else p.lineTo (x, y);
     }
     g.setColour (juce::Colour (0xff00d4ff));
     g.strokePath (p, juce::PathStrokeType (1.5f));
+
+    // --- 2. AGUJA VU ANALÓGICA (OPTICAL COMP) ---
+    juce::Rectangle<float> vuArea (775.0f, 365.0f, 76.0f, 48.0f);
+    g.setColour (juce::Colour (0xdd181410));
+    g.fillRoundedRectangle (vuArea, 4.0f);
+    g.setColour (juce::Colour (0xffffb800).withAlpha (0.5f));
+    g.drawRoundedRectangle (vuArea, 4.0f, 1.0f);
+    float pulse = 0.5f + 0.35f * std::sin (timePhase * 1.4f);
+    float angle = juce::jmap (pulse, 0.0f, 1.0f, -0.60f, 0.60f);
+    auto pivot = juce::Point<float> (vuArea.getCentreX(), vuArea.getBottom() + 6.0f);
+    float len = vuArea.getHeight() * 0.88f;
+    auto tip = pivot.translated (std::sin (angle) * len, -std::cos (angle) * len);
+    g.setColour (juce::Colour (0xffff3b30));
+    g.drawLine (pivot.x, pivot.y, tip.x, tip.y, 2.0f);
+    g.setColour (juce::Colour (0xffe8d5b7));
+    g.setFont (9.0f);
+    g.drawText ("GR", vuArea.withHeight (14.0f), juce::Justification::centred);
+
+    // --- 3. EDITOR DE MELODÍA (PITCH AREA) ---
+    g.setColour (juce::Colour (0xaa0d1320));
+    g.fillRoundedRectangle (pitchArea, 6.0f);
 }
 '''
 
