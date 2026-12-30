@@ -581,10 +581,10 @@ if (s == 0) { sp ("preDrive", 12); sp ("airGain", 2.5f); sp ("compPeak", 32); sp
 else if (s == 1) { sp ("preDrive", 20); sp ("airGain", 3.5f); sp ("compPeak", 45); sp ("chorusMix", 18); sp ("delayMix", 20); sp ("revMix", 18); }
 else if (s == 2) { sp ("preDrive", 8);  sp ("airGain", 1.5f); sp ("compPeak", 38); sp ("chorusMix", 0);  sp ("delayMix", 0);  sp ("revMix", 5); }
 }
-void VoxAIAudioProcessor::getStateInformation (juce::MemoryBlock& d) { if (auto xml = apvts.copyState().createXml()) copyXmlToBinary (xml, d); }
-void VoxAIAudioProcessor::setStateInformation (const void d, int s) { if (auto xml = getXmlFromBinary (d, s)) if (xml->hasTagName (apvts.state.getType())) apvts.replaceState (juce::ValueTree::fromXml (xml)); }
-juce::AudioProcessorEditor VoxAIAudioProcessor::createEditor() { return new VoxAIAudioProcessorEditor (this); }
-juce::AudioProcessor JUCE_CALLTYPE createPluginFilter() { return new VoxAIAudioProcessor(); }
+void VoxAIAudioProcessor::getStateInformation (juce::MemoryBlock& d) { if (auto xml = apvts.copyState().createXml()) copyXmlToBinary (*xml, d); }
+void VoxAIAudioProcessor::setStateInformation (const void* d, int s) { if (auto xml = getXmlFromBinary (d, s)) if (xml->hasTagName (apvts.state.getType())) apvts.replaceState (juce::ValueTree::fromXml (*xml)); }
+juce::AudioProcessorEditor* VoxAIAudioProcessor::createEditor() { return new VoxAIAudioProcessorEditor (*this); }
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new VoxAIAudioProcessor(); }
 '''
 FILES["Source/PluginEditor.h"] = r'''#pragma once
 #include "PluginProcessor.h"
