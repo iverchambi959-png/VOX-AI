@@ -422,7 +422,7 @@ else if (s == 3) { sp ("preDrive", 70); sp ("airGain", 2.0f); sp ("compPeak", 70
 }
 void VoxAIAudioProcessor::getStateInformation (juce::MemoryBlock& d) { if (auto xml = apvts.copyState().createXml()) copyXmlToBinary (*xml, d); }
 void VoxAIAudioProcessor::setStateInformation (const void* d, int s) { if (auto xml = getXmlFromBinary (d, s)) if (xml->hasTagName (apvts.state.getType())) apvts.replaceState (juce::ValueTree::fromXml (*xml)); }
-juce::AudioProcessorEditor VoxAIAudioProcessor::createEditor() { return new VoxAIAudioProcessorEditor (this); }
+juce::AudioProcessorEditor* VoxAIAudioProcessor::createEditor() { return new VoxAIAudioProcessorEditor (*this); }
 juce::AudioProcessor JUCE_CALLTYPE createPluginFilter() { return new VoxAIAudioProcessor(); }
 '''
 FILES["Source/PluginEditor.h"] = r'''#pragma once
