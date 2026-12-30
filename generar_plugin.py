@@ -2375,57 +2375,24 @@ void VoxAIAudioProcessorEditor::paint (juce::Graphics& g)
     else
         g.fillAll (juce::Colour (0xff0b0f17));
 
-    drawMeter (g, { 16.0f, 118.0f, 12.0f, 185.0f }, processor.inLevelDb.load(), "IN");
-    drawMeter (g, { 1332.0f, 118.0f, 12.0f, 185.0f }, processor.outLevelDb.load(), "OUT");
-    drawMelodyEditor (g, pitchArea);
-    drawSpectralEQ (g, eqArea);
-}
-
-void VoxAIAudioProcessorEditor::drawMeter (juce::Graphics& g, juce::Rectangle<float> area, float db, const juce::String& label)
-{
-    g.setColour (juce::Colour (0xff121826));
-    g.fillRoundedRectangle (area, 3.0f);
-    float norm = juce::jlimit (0.0f, 1.0f, (db + 60.0f) / 66.0f);
-    auto fill = area.withTop (area.getBottom() - area.getHeight() * norm);
-    g.setColour (norm > 0.85f ? juce::Colour (0xffff4b6e) : juce::Colour (0xff00d4ff));
-    g.fillRoundedRectangle (fill, 3.0f);
-    g.setColour (juce::Colour (0xff8fa3bf));
-    g.setFont (9.0f);
-    g.drawText (label, area.expanded (6.0f, 0.0f).withY (area.getBottom() + 2.0f).withHeight (12.0f), juce::Justification::centred);
-}
-
-void VoxAIAudioProcessorEditor::drawMelodyEditor (juce::Graphics& g, juce::Rectangle<float> area)
-{
     g.setColour (juce::Colour (0xaa0d1320));
-    g.fillRoundedRectangle (area, 6.0f);
+    g.fillRoundedRectangle (pitchArea, 6.0f);
+    g.fillRoundedRectangle (eqArea, 6.0f);
+
     auto blobs = processor.pitch.getBlobs();
-    if (blobs.empty()) return;
-    double minPpq = blobs.front().start, maxPpq = juce::jmax (minPpq + 4.0, blobs.back().end);
-    float rowH = area.getHeight() / 36.0f;
-    for (size_t i = 0; i < blobs.size(); ++i)
+    if (! blobs.empty())
     {
-        float x1 = juce::jmap ((float) blobs[i].start, (float) minPpq, (float) maxPpq, area.getX() + 4.0f, area.getRight() - 4.0f);
-        float x2 = juce::jmap ((float) blobs[i].end, (float) minPpq, (float) maxPpq, area.getX() + 4.0f, area.getRight() - 4.0f);
-        float y = area.getBottom() - (blobs[i].target - 45.0f + 0.5f) * rowH;
-        g.setColour ((int) i == draggedBlob ? juce::Colour (0xffffb800) : juce::Colour (0xff00d4ff));
-        g.fillRoundedRectangle (x1, y - rowH * 0.45f, juce::jmax (6.0f, x2 - x1), rowH * 0.9f, 3.0f);
+        double minPpq = blobs.front().start, maxPpq = juce::jmax (minPpq + 4.0, blobs.back().end);
+        float rowH = pitchArea.getHeight() / 36.0f;
+        for (size_t i = 0; i < blobs.size(); ++i)
+        {
+            float x1 = juce::jmap ((float) blobs[i].start, (float) minPpq, (float) maxPpq, pitchArea.getX() + 4.0f, pitchArea.getRight() - 4.0f);
+            float x2 = juce::jmap ((float) blobs[i].end, (float) minPpq, (float) maxPpq, pitchArea.getX() + 4.0f, pitchArea.getRight() - 4.0f);
+            float y = pitchArea.getBottom() - (blobs[i].target - 45.0f + 0.5f) * rowH;
+            g.setColour ((int) i == draggedBlob ? juce::Colour (0xffffb800) : juce::Colour (0xff00d4ff));
+            g.fillRoundedRectangle (x1, y - rowH * 0.45f, juce::jmax (6.0f, x2 - x1), rowH * 0.9f, 3.0f);
+        }
     }
-}
-
-void VoxAIAudioProcessorEditor::drawSpectralEQ (juce::Graphics& g, juce::Rectangle<float> area)
-{
-    g.setColour (juce::Colour (0xaa0d1320));
-    g.fillRoundedRectangle (area, 6.0f);
-    juce::Path p;
-    for (int i = 0; i < 64; ++i)
-    {
-        float x = juce::jmap ((float) i, 0.0f, 63.0f, area.getX() + 4.0f, area.getRight() - 4.0f);
-[29/12/2026 22:01] Abraham Mendoza: float db = processor.specBins[i].load();
-        float y = juce::jmap (juce::jlimit (-60.0f, 6.0f, db), -60.0f, 6.0f, area.getBottom() - 4.0f, area.getY() + 4.0f);
-        if (i == 0) p.startNewSubPath (x, y); else p.lineTo (x, y);
-    }
-    g.setColour (juce::Colour (0xff00d4ff));
-    g.strokePath (p, juce::PathStrokeType (1.5f));
 }
 '''
 
