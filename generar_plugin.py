@@ -2536,20 +2536,20 @@ void VoxAIAudioProcessorEditor::mouseDown (const juce::MouseEvent& e)
 auto blobs = processor.pitch.getBlobs();
 if (blobs.empty() || ! pitchArea.contains (e.position)) return;
 auto roll = pitchArea.withTrimmedLeft (46.0f).withTrimmedBottom (34.0f);
-double minPpq = blobs.front().startPpq, maxPpq = juce::jmax (minPpq + 4.0, blobs.back().endPpq);
+double minPpq = blobs.front().start, maxPpq = juce::jmax (minPpq + 4.0, blobs.back().end);
 float rowH = roll.getHeight() / 31.0f;
 for (size_t i = 0; i < blobs.size(); ++i)
 {
-float x1 = juce::jmap ((float) blobs[i].startPpq, (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
-float x2 = juce::jmap ((float) blobs[i].endPpq,   (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
-float y = roll.getBottom() - (blobs[i].meanMidi + blobs[i].pitchOffset - 45.0f + 0.5f) * rowH;
+float x1 = juce::jmap ((float) blobs[i].start, (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
+float x2 = juce::jmap ((float) blobs[i].end,   (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
+float y = roll.getBottom() -  blobs[i].pitchOffset - 45.0f + 0.5f) * rowH;
 if (juce::Rectangle (x1 - 4.0f, y - rowH, juce::jmax (12.0f, x2 - x1 + 8.0f), rowH * 2.0f).contains (e.position))
-{ draggedBlob = (int) i; dragStartPitch = blobs[i].pitchOffset; break; }
+{ draggedBlob = (int) i; dragStartPitch = blobs[i].target; break; }
 }
 }
 void VoxAIAudioProcessorEditor::mouseDrag (const juce::MouseEvent& e)
 {
-if (draggedBlob >= 0) { processor.pitch.setBlobOffset ((size_t) draggedBlob, dragStartPitch - e.getDistanceFromDragStartY() / 6.0f); repaint(); }
+if (draggedBlob >= 0) { processor.pitch.setBlobTarget ((size_t) draggedBlob, dragStartPitch - e.getDistanceFromDragStartY() / 6.0f); repaint(); }
 }
 '''
 def placeholder_png(path, w, h, rgb):
