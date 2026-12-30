@@ -2533,7 +2533,7 @@ sldRvPre.setBounds (989, by, 40, 40); sldRvDuck.setBounds (1036, by, 40, 40); sl
 }
 void VoxAIAudioProcessorEditor::mouseDown (const juce::MouseEvent& e)
 {
-auto blobs = processor.pitch.getBlods();
+auto blobs = processor.pitch.getBlobs();
 if (blobs.empty() || ! pitchArea.contains (e.position)) return;
 auto roll = pitchArea.withTrimmedLeft (46.0f).withTrimmedBottom (34.0f);
 double minPpq = blobs.front().startPpq, maxPpq = juce::jmax (minPpq + 4.0, blobs.back().endPpq);
