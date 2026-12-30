@@ -2549,7 +2549,7 @@ if (juce::Rectangle (x1 - 4.0f, y - rowH, juce::jmax (12.0f, x2 - x1 + 8.0f), ro
 }
 void VoxAIAudioProcessorEditor::mouseDrag (const juce::MouseEvent& e)
 {
-if (draggedBlob >= 0) { processor.pitch.setTarget ((size_t) draggedBlob, dragStartPitch - e.getDistanceFromDragStartY() / 6.0f); repaint(); }
+if (draggedBlob >= 0) { processor.pitch.setManualNote (draggedBlob, dragStartPitch - e.getDistanceFromDragStartY() / 6.0f); repaint(); }
 }
 '''
 def placeholder_png(path, w, h, rgb):
