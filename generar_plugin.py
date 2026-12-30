@@ -2484,7 +2484,7 @@ private:
 '''
 
 FILES["Source/PluginEditor.cpp"] = r'''#include "PluginEditor.h"
-[29/12/2026 16:32] Abraham Mendoza: VoxAIAudioProcessorEditor::VoxAIAudioProcessorEditor (VoxAIAudioProcessor& p)
+VoxAIAudioProcessorEditor::VoxAIAudioProcessorEditor (VoxAIAudioProcessor& p)
     : AudioProcessorEditor (&p), processor (p)
 {
     setLookAndFeel (&lnf);
