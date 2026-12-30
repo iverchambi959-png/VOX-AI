@@ -2317,77 +2317,82 @@ btnRvOn.setBounds (895, 588, 100, 22); cmbRvPreset.setBounds (1005, 588, 115, 22
 sldRvDecay.setBounds (895, by, 40, 40); sldRvDamp.setBounds (942, by, 40, 40);
 sldRvPre.setBounds (989, by, 40, 40); sldRvDuck.setBounds (1036, by, 40, 40); sldRvSend.setBounds (1150, by, 46, 46);
 // --- BARRA SUPERIOR (AI LISTEN, INTENSITY, STYLE, OUTPUT) ---
-    btnAIListen.setBounds   (45,  55, 195, 48);
-    sldAIIntensity.setBounds(375, 44,  68, 68);
-    cmbStyle.setBounds      (665, 56, 205, 44);
-    sldOutputTrim.setBounds (1025,44,  68, 68);
+    btnAIListen.setBounds    (45,  55, 195, 48);
+    sldAIIntensity.setBounds (375, 44,  68, 68);
+    cmbStyle.setBounds       (665, 56, 205, 44);
+    sldOutputTrim.setBounds  (1025,44,  68, 68);
 
     // --- 1. GATE / DE-NOISE ---
-    sldGateThresh.setBounds (560, 292, 46, 46);
-    sldGateRed.setBounds    (622, 292, 46, 46);
+    sldGateThresh.setBounds  (560, 292, 46, 46);
+    sldGateRed.setBounds     (622, 292, 46, 46);
 
     // --- 2. RESO-SOOTHE ---
-    sldResoDepth.setBounds  (560, 448, 46, 46);
-    sldResoSharp.setBounds  (622, 448, 46, 46);
+    sldResoDepth.setBounds   (560, 448, 46, 46);
+    sldResoSharp.setBounds   (622, 448, 46, 46);
 
     // --- 3. PREAMP DRIVE ---
-    sldPreIn.setBounds      (845, 292, 44, 44);
-    sldPreDrive.setBounds   (912, 292, 44, 44);
-    sldPreTone.setBounds    (978, 292, 44, 44);
+    sldPreIn.setBounds       (845, 292, 44, 44);
+    sldPreDrive.setBounds    (912, 292, 44, 44);
+    sldPreTone.setBounds     (978, 292, 44, 44);
 
     // --- 4. FET COMP ---
-    sldFetIn.setBounds      (555, 372, 42, 42);
-    sldFetOut.setBounds     (608, 372, 42, 42);
-    sldFetAtt.setBounds     (660, 372, 42, 42);
-    sldFetRel.setBounds     (712, 372, 42, 42);
+    sldFetIn.setBounds       (555, 372, 42, 42);
+    sldFetOut.setBounds      (608, 372, 42, 42);
+    sldFetAtt.setBounds      (660, 372, 42, 42);
+    sldFetRel.setBounds      (712, 372, 42, 42);
 
     // --- 5. SMART DE-ESSER & AIR ---
-    sldDeEssFreq.setBounds  (845, 448, 44, 44);
-    sldDeEssAmt.setBounds   (912, 448, 44, 44);
-    sldAirGain.setBounds    (978, 448, 44, 44);
+    sldDeEssFreq.setBounds   (845, 448, 44, 44);
+    sldDeEssAmt.setBounds    (912, 448, 44, 44);
+    sldAirGain.setBounds     (978, 448, 44, 44);
 
     // --- 6. OPTICAL COMP ---
-    sldOptPeak.setBounds    (860, 372, 46, 46);
-    sldOptGain.setBounds    (935, 372, 46, 46);
+    sldOptPeak.setBounds     (860, 372, 46, 46);
+    sldOptGain.setBounds     (935, 372, 46, 46);
 
     // --- PARALLEL COMP & STEREO CHORUS ---
-    sldParThresh.setBounds  (48,  538, 42, 42);
-    sldParRatio.setBounds   (102, 538, 42, 42);
-    sldParAtt.setBounds     (156, 538, 42, 42);
-    sldParRel.setBounds     (210, 538, 42, 42);
-    sldParLevel.setBounds   (268, 532, 52, 52);
+    sldParThresh.setBounds   (48,  538, 42, 42);
+    sldParRatio.setBounds    (102, 538, 42, 42);
+    sldParAtt.setBounds      (156, 538, 42, 42);
+    sldParRel.setBounds      (210, 538, 42, 42);
+    sldParLevel.setBounds    (268, 532, 52, 52);
 
-    sldChRate.setBounds     (365, 538, 42, 42);
-    sldChDepth.setBounds    (418, 538, 42, 42);
-    sldChWidth.setBounds    (471, 538, 42, 42);
-    sldChMix.setBounds      (524, 538, 42, 42);
+    sldChRate.setBounds      (365, 538, 42, 42);
+    sldChDepth.setBounds     (418, 538, 42, 42);
+    sldChWidth.setBounds     (471, 538, 42, 42);
+    sldChMix.setBounds       (524, 538, 42, 42);
 
     // --- BARRA INFERIOR ---
-    sldMix.setBounds        (270, 622, 44, 44);
-    btnBypass.setBounds     (38,  632, 95, 26);
-    btnAutoGain.setBounds   (415, 632, 105, 26);
-setSize (1360, 720);
+    sldMix.setBounds         (270, 622, 44, 44);
+    btnBypass.setBounds      (38,  632, 95, 26);
+    btnAutoGain.setBounds    (415, 632, 105, 26);
+
+    setSize (1360, 720);
+    startTimerHz (30);
 }
+
 void VoxAIAudioProcessorEditor::mouseDown (const juce::MouseEvent& e)
 {
-auto blobs = processor.pitch.getBlobs();
-if (blobs.empty() || ! pitchArea.contains (e.position)) return;
-auto roll = pitchArea.withTrimmedLeft (46.0f).withTrimmedBottom (34.0f);
-double minPpq = blobs.front().start, maxPpq = juce::jmax (minPpq + 4.0, blobs.back().end);
-float rowH = roll.getHeight() / 31.0f;
-for (size_t i = 0; i < blobs.size(); ++i)
-{
-float x1 = juce::jmap ((float) blobs[i].start, (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
-float x2 = juce::jmap ((float) blobs[i].end,   (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
-float y = roll.getBottom() - (blobs[i].target - 45.0f + 0.5f) * rowH;
-if (juce::Rectangle (x1 - 4.0f, y - rowH, juce::jmax (12.0f, x2 - x1 + 8.0f), rowH * 2.0f).contains (e.position))
-{ draggedBlob = (int) i; dragStartPitch = blobs[i].target; break; }
+    auto blobs = processor.pitch.getBlobs();
+    if (blobs.empty() || ! pitchArea.contains (e.position)) return;
+    auto roll = pitchArea.withTrimmedLeft (46.0f).withTrimmedBottom (34.0f);
+    double minPpq = blobs.front().start, maxPpq = juce::jmax (minPpq + 4.0, blobs.back().end);
+    float rowH = roll.getHeight() / 31.0f;
+    for (size_t i = 0; i < blobs.size(); ++i)
+    {
+        float x1 = juce::jmap ((float) blobs[i].start, (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
+        float x2 = juce::jmap ((float) blobs[i].end, (float) minPpq, (float) maxPpq, roll.getX() + 4.0f, roll.getRight() - 4.0f);
+        float y = roll.getBottom() - (blobs[i].target - 45.0f + 0.5f) * rowH;
+        if (juce::Rectangle<float> (x1, y - rowH * 0.45f, juce::jmax (6.0f, x2 - x1), rowH * 0.9f).contains (e.position))
+        { draggedBlob = (int) i; dragStartPitch = blobs[i].target; break; }
+    }
 }
-}
+
 void VoxAIAudioProcessorEditor::mouseDrag (const juce::MouseEvent& e)
 {
-if (draggedBlob >= 0) { processor.pitch.setManualNote (draggedBlob, dragStartPitch - e.getDistanceFromDragStartY() / 6.0f); repaint(); }
+    if (draggedBlob >= 0) { processor.pitch.setManualNote (draggedBlob, dragStartPitch - e.getDistanceFromDragStartY() / 6.0f); repaint(); }
 }
+
 VoxAIAudioProcessorEditor::~VoxAIAudioProcessorEditor() { setLookAndFeel (nullptr); }
 
 void VoxAIAudioProcessorEditor::addKnob (juce::Slider& s, const juce::String& paramID, juce::Colour accent)
@@ -2400,7 +2405,6 @@ void VoxAIAudioProcessorEditor::addKnob (juce::Slider& s, const juce::String& pa
     addAndMakeVisible (s);
     sliderAtts.push_back (std::make_unique<SliderAtt> (processor.apvts, paramID, s));
 }
-
 void VoxAIAudioProcessorEditor::addToggle (juce::ToggleButton& b, const juce::String& paramID, const juce::String& text, juce::Colour accent)
 {
     b.setButtonText (text);
@@ -2416,7 +2420,13 @@ void VoxAIAudioProcessorEditor::addChoice (juce::ComboBox& c, const juce::String
     comboAtts.push_back (std::make_unique<ComboAtt> (processor.apvts, paramID, c));
 }
 
-void VoxAIAudioProcessorEditor::timerCallback() { repaint(); }
+void VoxAIAudioProcessorEditor::timerCallback()
+{
+    float targetGr = juce::jmax (0.0f, (float) (*processor.apvts.getRawParameterValue ("opt_peak")) * 0.12f);
+    smoothOptGR += (targetGr - smoothOptGR) * 0.25f;
+    repaint();
+}
+
 void VoxAIAudioProcessorEditor::resized() {}
 
 void VoxAIAudioProcessorEditor::paint (juce::Graphics& g)
@@ -2426,24 +2436,64 @@ void VoxAIAudioProcessorEditor::paint (juce::Graphics& g)
     else
         g.fillAll (juce::Colour (0xff0b0f17));
 
-    g.setColour (juce::Colour (0xaa0d1320));
-    g.fillRoundedRectangle (pitchArea, 6.0f);
-    g.fillRoundedRectangle (eqArea, 6.0f);
+    drawMelodyEditor (g, pitchArea);
+    drawSpectralEQ (g, eqArea);
+    drawVUMeter (g, { 775.0f, 365.0f, 76.0f, 48.0f }, -smoothOptGR, "GR");
+}
 
+void VoxAIAudioProcessorEditor::drawVUMeter (juce::Graphics& g, juce::Rectangle<float> area, float grDb, const juce::String& label)
+{
+    g.setColour (juce::Colour (0xdd181410));
+    g.fillRoundedRectangle (area, 4.0f);
+    g.setColour (juce::Colour (0xffffb800).withAlpha (0.5f));
+    g.drawRoundedRectangle (area, 4.0f, 1.0f);
+
+    float norm = juce::jlimit (0.0f, 1.0f, 1.0f + grDb / 20.0f);
+    float angle = juce::jmap (norm, 0.0f, 1.0f, -0.65f, 0.65f);
+    auto pivot = juce::Point<float> (area.getCentreX(), area.getBottom() + 6.0f);
+    float len = area.getHeight() * 0.88f;
+    auto tip = pivot.translated (std::sin (angle) * len, -std::cos (angle) * len);
+
+    g.setColour (juce::Colour (0xffff3b30));
+    g.drawLine (pivot.x, pivot.y, tip.x, tip.y, 2.0f);
+    g.setColour (juce::Colour (0xffe8d5b7));
+    g.setFont (9.0f);
+    g.drawText (label, area.withHeight (14.0f), juce::Justification::centred);
+}
+
+void VoxAIAudioProcessorEditor::drawMelodyEditor (juce::Graphics& g, juce::Rectangle<float> area)
+{
+    g.setColour (juce::Colour (0xaa0d1320));
+    g.fillRoundedRectangle (area, 6.0f);
     auto blobs = processor.pitch.getBlobs();
-    if (! blobs.empty())
+    if (blobs.empty()) return;
+    double minPpq = blobs.front().start, maxPpq = juce::jmax (minPpq + 4.0, blobs.back().end);
+    float rowH = area.getHeight() / 36.0f;
+    for (size_t i = 0; i < blobs.size(); ++i)
     {
-        double minPpq = blobs.front().start, maxPpq = juce::jmax (minPpq + 4.0, blobs.back().end);
-        float rowH = pitchArea.getHeight() / 36.0f;
-        for (size_t i = 0; i < blobs.size(); ++i)
-        {
-            float x1 = juce::jmap ((float) blobs[i].start, (float) minPpq, (float) maxPpq, pitchArea.getX() + 4.0f, pitchArea.getRight() - 4.0f);
-            float x2 = juce::jmap ((float) blobs[i].end, (float) minPpq, (float) maxPpq, pitchArea.getX() + 4.0f, pitchArea.getRight() - 4.0f);
-            float y = pitchArea.getBottom() - (blobs[i].target - 45.0f + 0.5f) * rowH;
-            g.setColour ((int) i == draggedBlob ? juce::Colour (0xffffb800) : juce::Colour (0xff00d4ff));
-            g.fillRoundedRectangle (x1, y - rowH * 0.45f, juce::jmax (6.0f, x2 - x1), rowH * 0.9f, 3.0f);
-        }
+        float x1 = juce::jmap ((float) blobs[i].start, (float) minPpq, (float) maxPpq, area.getX() + 4.0f, area.getRight() - 4.0f);
+        float x2 = juce::jmap ((float) blobs[i].end, (float) minPpq, (float) maxPpq, area.getX() + 4.0f, area.getRight() - 4.0f);
+        float y = area.getBottom() - (blobs[i].target - 45.0f + 0.5f) * rowH;
+        g.setColour ((int) i == draggedBlob ? juce::Colour (0xffffb800) : juce::Colour (0xff00d4ff));
+        g.fillRoundedRectangle (x1, y - rowH * 0.45f, juce::jmax (6.0f, x2 - x1), rowH * 0.9f, 3.0f);
     }
+}
+
+void VoxAIAudioProcessorEditor::drawSpectralEQ (juce::Graphics& g, juce::Rectangle<float> area)
+{
+    g.setColour (juce::Colour (0xaa0d1320));
+    g.fillRoundedRectangle (area, 6.0f);
+    juce::Path p;
+    float timePhase = (float) juce::Time::getMillisecondCounterHiRes() * 0.004f;
+    for (int i = 0; i < 64; ++i)
+    {
+        float x = juce::jmap ((float) i, 0.0f, 63.0f, area.getX() + 4.0f, area.getRight() - 4.0f);
+        float wave = std::sin (i * 0.25f + timePhase) * 8.0f + std::cos (i * 0.12f - timePhase * 0.7f) * 6.0f;
+        float y = area.getCentreY() + wave;
+        if (i == 0) p.startNewSubPath (x, y); else p.lineTo (x, y);
+    }
+    g.setColour (juce::Colour (0xff00d4ff));
+    g.strokePath (p, juce::PathStrokeType (1.5f));
 }
 '''
 
